@@ -1,23 +1,23 @@
 # STATE — NeatNook (`pinterest-org`)
 
-Cập nhật: 2026-11-28 (Ngày 3)
+Cập nhật: 2026-11-29 (Ngày 4)
 
 ## Trạng thái hiện tại
 - **Giai đoạn**: C. Đang chạy tự động 100% (RSS Auto-Publish + GitHub Actions Cron)
 - **Chi phí đã chi**: **0 USD**
 - **Doanh thu**: 0 USD
-- **Chỉ số Pinterest (28/11 — Ngày 3)**: **36 Pin đã lên sóng** · **13 Impressions** (7 ngày; +10 trong 24h qua) · **5 Pin clicks** (3 Pin đầu: Bathroom 5 imp/3 clicks, Desk 5 imp/2 clicks, Under-Sink 6 imp) · **0 Outbound clicks** (đang giai đoạn lập chỉ mục)
-- **Website live (HTTPS trọn đời)**: https://khoaanh10.github.io/neatnook/ (giao diện tạp chí `Newsreader`, **15 bài viết** gồm cả 3 kiểu How-To / So sánh / `skipIf` + khung bán PDF \$5)
+- **Chỉ số Pinterest (29/11 — Ngày 4)**: **36 Pin đã lên sóng** · **30 Impressions** (7 ngày, tăng từ 13 hôm qua; **+27 Impressions riêng trong 24h qua**) · **0 Outbound clicks / 0 Saves** (đang giai đoạn lập chỉ mục) · Top Pin: *8 Under-Sink Organizers* (**27 impressions**, 25 trong 24h qua); 21 Pin đã bắt đầu có hiển thị; Pin bán kit Gumroad \$5 có **2 impressions**.
+- **Website live (HTTPS miễn phí)**: https://neatnook.ggff.net/ (Custom Domain trên GitHub Pages qua Cloudflare DNS; tự động 301 từ `khoaanh10.github.io/neatnook/` · 15 bài tạp chí + GA4 `G-NBWFM9J5RJ` + khung bán PDF \$5)
 - **Sản phẩm số live trên Gumroad (\$5)**: https://khoaanh4.gumroad.com/l/aqhxc (*The January Apartment Reset Kit + 72 Minimalist Pantry & Fridge Labels*, đã nối TPBank Payout & Publish!)
 - **Repo GitHub**: https://github.com/khoaanh10/neatnook
-- **Pinterest Business**: `NeatNook` (`https://www.pinterest.com/neatnookguide/`) — Đã Claim Website + Avatar + Bio SEO + 8/8 Board công khai
-- **Pinterest RSS Auto-Publish (4/4 chuyên mục tự động 100%, không cần API!)**:
-  1. `rss-apartment.xml` → `Small Apartment Storage Hacks` (`Đã lưu Ghim`)
-  2. `rss-kitchen.xml` → `Small Kitchen Organization Ideas` (`Đã lưu Ghim`)
-  3. `rss-desk.xml` → `Desk Setup & Workspace Organization` (`Đã lưu Ghim`)
-  4. `rss-under-30.xml` → `Budget Home Finds Under $30` (`Đã lưu Ghim`)
+- **Pinterest Business**: `NeatNook` (`https://www.pinterest.com/neatnookguide/`) — Đã Claim Website `neatnook.ggff.net` (và giữ nguyên `khoaanh10.github.io/neatnook`) + đã đổi link profile sang `neatnook.ggff.net` + Avatar + Bio SEO + 8/8 Board công khai
+- **Pinterest RSS Auto-Publish (4/4 chuyên mục tự động 100% trên `neatnook.ggff.net`, không cần API!)**:
+  1. `https://neatnook.ggff.net/rss-apartment.xml` → `Small Apartment Storage Hacks` (`Đã lưu Ghim`)
+  2. `https://neatnook.ggff.net/rss-kitchen.xml` → `Small Kitchen Organization Ideas` (`Đã lưu Ghim`)
+  3. `https://neatnook.ggff.net/rss-desk.xml` → `Desk Setup & Workspace Organization` (`Đã lưu Ghim`)
+  4. `https://neatnook.ggff.net/rss-under-30.xml` → `Budget Home Finds Under $30` (`Đã lưu Ghim`)
 - **Pinterest Developers App**: `NeatNook Pin Publisher` (`App ID: 1644049`) — Bị từ chối Trial access (đã thay thế hoàn toàn bằng **Pinterest RSS Auto-Publish** miễn phí & an toàn 100%!)
-- **Google Search Console**: Đã xác minh `https://khoaanh10.github.io/neatnook/` & nộp `sitemap.xml`
+- **Google Search Console**: Đã xác minh **`https://neatnook.ggff.net/`** (tự động qua GA4) & nộp `https://neatnook.ggff.net/sitemap.xml` → **`Thành công` (19 trang đã khám phá)** (giữ nguyên bản cũ `khoaanh10.github.io/neatnook/`)
 - **Google Analytics 4 (GA4)**: Đã tạo & gắn mã **`G-NBWFM9J5RJ`** (tự động đo lượt xem bài + sự kiện `amazon_click` & `gumroad_click`)
 - **Flipboard Magazine**: https://flipboard.com/@anhnguynkhoa/neatnook-small-space-living-9c9ekldgy (đã đăng 3 bài đầu tiên)
 - **Kho nội dung**: **15 bài viết** · **75 ảnh Pin dọc 1000×1500px** (ảnh thật Unsplash + AI, đã ẩn `github.io` trên ảnh)
