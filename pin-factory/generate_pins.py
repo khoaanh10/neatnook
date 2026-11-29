@@ -295,6 +295,90 @@ def render_checklist_pin(post: dict, headline: str, out_path: Path):
     img.save(out_path, "PNG", optimize=True)
 
 
+def build_curiosity_hook(post: dict, hook: str, style_name: str) -> str:
+    """Create high-CTR pain-point / curiosity-gap headline variations for upcoming drip Pins."""
+    num = str(len(post.get("items", [])))
+    cat = (post.get("category") or "").lower()
+    if style_name == "split_problem_fix":
+        if cat == "kitchen":
+            return f"Tiny Kitchen? Try These {num} Smart Fixes Under $30"
+        if cat == "desk":
+            return f"Messy Desk? {num} Calm Workspace Fixes (No Drill)"
+        if cat == "under-30":
+            return f"Stop Overpaying: {num} Space-Saving Fixes Under $30"
+        return f"Small Apartment? {num} Renter-Friendly Storage Fixes"
+    if style_name == "checklist":
+        if len(hook) <= 44 and "$" not in hook and "no-drill" not in hook.lower():
+            return f"{hook} (Renter-Friendly)"
+    return hook
+
+
+def render_problem_fix_split(post: dict, headline: str, bgs: list[Path], out_path: Path):
+    """Style 4: High-CTR Before/After & Problem->Fix Split Pin with Curiosity-Gap Band."""
+    img = Image.new("RGB", (W, H), "#FAF7F2")
+    gap = 16
+    half_h = (H - gap * 3) // 2
+    p1 = load_fit(bgs[0], W - gap * 2, half_h)
+    p2 = load_fit(bgs[1 % len(bgs)], W - gap * 2, half_h)
+    img.paste(p1, (gap, gap))
+    img.paste(p2, (gap, gap * 2 + half_h))
+
+    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+
+    # Subtle dark scrim on top photo to suggest "problem/clutter" contrast
+    od.rectangle([gap, gap, W - gap, gap + half_h], fill=(28, 24, 20, 42))
+
+    # Top-left "THE PROBLEM" badge
+    f_badge = load_font("bold", 25)
+    b1_text = "THE CLUTTER PROBLEM"
+    b1 = od.textbbox((0, 0), b1_text, font=f_badge)
+    b1_w = (b1[2] - b1[0]) + 46
+    od.rounded_rectangle([42, 42, 42 + b1_w, 96], radius=27, fill=(166, 83, 54, 242))
+    od.text((65, 54), b1_text, font=f_badge, fill=(255, 255, 255, 255))
+
+    # Bottom-left "THE 5-MIN FIX" badge
+    b2_text = "THE 5-MIN FIX"
+    b2 = od.textbbox((0, 0), b2_text, font=f_badge)
+    b2_w = (b2[2] - b2[0]) + 46
+    od.rounded_rectangle([42, H - 102, 42 + b2_w, H - 48], radius=27, fill=(44, 74, 62, 245))
+    od.text((65, H - 90), b2_text, font=f_badge, fill=(255, 255, 255, 255))
+
+    # Center editorial curiosity-gap card
+    band_top, band_bot = 480, 1020
+    od.rounded_rectangle([48, band_top, W - 48, band_bot], radius=26, fill=(253, 251, 247, 250))
+    od.rounded_rectangle([48, band_top, W - 48, band_bot], radius=26, outline=(166, 83, 54, 220), width=4)
+
+    img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+    d = ImageDraw.Draw(img)
+
+    tag = "BEFORE  ->  AFTER RESET"
+    f_tag = load_font("bold", 23)
+    tb = d.textbbox((0, 0), tag, font=f_tag)
+    tw = (tb[2] - tb[0]) + 44
+    d.rounded_rectangle([(W - tw) // 2, band_top + 32, (W + tw) // 2, band_top + 78], radius=23, fill="#EFE5DA")
+    d.text(((W - (tb[2] - tb[0])) // 2, band_top + 42), tag, font=f_tag, fill="#A65336")
+
+    f_title = load_font("serif_bold", 56)
+    draw_wrapped(d, headline, f_title, 86, band_top + 106, max_chars=23, fill="#1A1917", line_spacing=1.18, align="center", box_w=W - 172)
+
+    cta_text = f"TAP FOR ALL {len(post.get('items', []))} PICKS  ->"
+    f_cta = load_font("bold", 27)
+    cb = d.textbbox((0, 0), cta_text, font=f_cta)
+    cw = (cb[2] - cb[0]) + 56
+    cta_y = band_bot - 122
+    d.rounded_rectangle([(W - cw) // 2, cta_y, (W + cw) // 2, cta_y + 62], radius=31, fill="#2C4A3E")
+    d.text(((W - (cb[2] - cb[0])) // 2, cta_y + 15), cta_text, font=f_cta, fill="#FFFFFF")
+
+    br = get_brand_footer()
+    f_br = load_font("bold", 21)
+    bb = d.textbbox((0, 0), br, font=f_br)
+    d.text(((W - (bb[2] - bb[0])) // 2, band_bot - 42), br, font=f_br, fill="#6E685F")
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path, "PNG", optimize=True)
+
+
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     queue = []
@@ -306,18 +390,18 @@ def main():
         hooks = post.get("pinHooks") or [post["title"]]
         bgs = find_backgrounds(slug)
 
-        styles = ["collage_2photo", "collage_3photo", "bignum_hero", "polaroid_editorial", "checklist"]
+        styles = ["collage_2photo", "collage_3photo", "bignum_hero", "split_problem_fix", "checklist"]
         for i, style_name in enumerate(styles):
             pin_path = OUT_DIR / slug / f"pin-{i + 1}.png"
-            hook = hooks[i % len(hooks)]
+            hook = build_curiosity_hook(post, hooks[i % len(hooks)], style_name)
             if bgs and style_name == "collage_2photo":
                 render_collage_2photo(post, hook, bgs, pin_path)
             elif bgs and style_name == "collage_3photo":
                 render_collage_3photo(post, hook, bgs, pin_path)
             elif bgs and style_name == "bignum_hero":
                 render_bignum_hero(post, hook, bgs, pin_path)
-            elif bgs and style_name == "polaroid_editorial":
-                render_polaroid_editorial(post, hook, bgs, pin_path)
+            elif bgs and style_name == "split_problem_fix":
+                render_problem_fix_split(post, hook, bgs, pin_path)
             else:
                 render_checklist_pin(post, hook, pin_path)
 
