@@ -192,20 +192,28 @@ const renderPost = (post, allPosts) => {
     ? `<figure class="post-hero"><img src="${esc(withBase(`/images/${post._imageFile}`))}" alt="${esc(post.title)}" loading="eager"><figcaption>${esc(post.categoryLabel || 'Small-Space Living')} — curated practical picks for everyday rentals.</figcaption></figure>`
     : '';
 
-  const kitBox = config.gumroadKitUrl
+  const isDeskPost = post.category === 'desk' && config.gumroadDeskKitUrl;
+  const kitBox = isDeskPost
     ? `<aside class="kit-callout">
-        <div class="kit-kicker">NeatNook Printable Edition &middot; $5 Instant Download</div>
-        <h3>The January Apartment Reset Kit + 72 Minimalist Labels</h3>
-        <p>Want a step-by-step printable plan? Grab our 12-page US Letter PDF with a 30-day 15-minute declutter calendar, room checklists, cabinet measuring card, and 72 minimalist pantry &amp; fridge labels.</p>
-        <a class="cta-link" href="${esc(config.gumroadKitUrl)}" target="_blank" rel="noopener">Get the Printable Kit ($5) &#8599;</a>
+        <div class="kit-kicker">NeatNook Workspace Printable &middot; $5 Instant Download</div>
+        <h3>The Calm Desk &amp; Weekly Focus Reset Kit + 48 Minimalist Labels</h3>
+        <p>Want a step-by-step workspace reset? Grab our 10-page US Letter PDF with a 15-minute desk &amp; cable audit, weekly top-3 focus planner, Friday shutdown ritual, and 48 minimalist cable &amp; drawer labels.</p>
+        <a class="cta-link" href="${esc(config.gumroadDeskKitUrl)}" target="_blank" rel="noopener">Get the Desk Reset Kit ($5) &#8599;</a>
       </aside>`
-    : '';
+    : config.gumroadKitUrl
+      ? `<aside class="kit-callout">
+          <div class="kit-kicker">NeatNook Printable Edition &middot; $5 Instant Download</div>
+          <h3>The January Apartment Reset Kit + 72 Minimalist Labels</h3>
+          <p>Want a step-by-step printable plan? Grab our 12-page US Letter PDF with a 30-day 15-minute declutter calendar, room checklists, cabinet measuring card, and 72 minimalist pantry &amp; fridge labels.</p>
+          <a class="cta-link" href="${esc(config.gumroadKitUrl)}" target="_blank" rel="noopener">Get the Printable Kit ($5) &#8599;</a>
+        </aside>`
+      : '';
 
   const quickTableHtml = (post.quickTable || []).length
     ? `<div class="quick-table-wrap"><table class="quick-table">
-        <thead><tr><th>Option</th><th>Best For</th><th>Watch Out</th></tr></thead>
+        <thead><tr><th>Option</th><th>Best For</th><th>Fit / Watch Out</th></tr></thead>
         <tbody>${post.quickTable
-          .map((r) => `<tr><td><strong>${esc(r.name)}</strong></td><td>${esc(r.bestFor)}</td><td>${esc(r.watchOut || '—')}</td></tr>`)
+          .map((r) => `<tr><td><strong>${esc(r.name || r.pick)}</strong></td><td>${esc(r.bestFor)}</td><td>${esc(r.watchOut || [r.fits, r.priceTier].filter(Boolean).join(' · ') || '—')}</td></tr>`)
           .join('')}</tbody>
       </table></div>`
     : '';
