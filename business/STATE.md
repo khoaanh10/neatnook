@@ -29,8 +29,9 @@ Cập nhật: 2026-11-29 (Ngày 4)
   - **27/11 (Đã hẹn lịch — 3 Pin)**: 09:00 Bathroom Vanity · 14:00 Home Finds Under $30 · 20:00 Calm Desk Reset
 - **Báo cáo Email hàng ngày**: Đã cài cron 08:00 sáng trên VPS `107.175.51.106` gửi về `khoaanh15111997@gmail.com` (chờ gắn `PINTEREST_READ_TOKEN`)
 
-## Việc kế tiếp
-- [ ] Gắn `PINTEREST_READ_TOKEN` từ App `1644049` vào `/opt/neatnook/.env` trên VPS để bật báo cáo email tự động mỗi sáng
-- [ ] Tối 27/11: Hẹn lịch tiếp 9 Pin cho 28–30/11 (kho còn sẵn 41 Pin mới đẹp)
-- [ ] Khi Pinterest duyệt `Trial access` → bấm nâng lên `Standard access` để bật cron tự đăng 24/7 trên VPS
-- [ ] Khi đạt ≥ 20–30 click/ngày → mua `.com` (~\$10/năm) + mở Amazon Associates US + AdSense
+## Việc kế tiếp (Chế độ P1 — Nuôi Traffic đến Gate 05/12)
+- [x] **P0 (29/11):** Đã đẩy đủ 6 commits (`079a556..fe5c2f2`) lên GitHub Pages (`neatnook.ggff.net`) — live đủ 20 bài (5–5–5–5), đủ ảnh bài Laundry, 100 Pin (có mẫu *Before → After*), và 2 hộp bán Gumroad \$5 (`aqhxc` + `xglee`).
+- [ ] **P1 (29/11 – 05/12):** Đóng băng code/UI — không sửa giao diện hay đẻ thêm tính năng phụ; để hệ thống tự đăng 3 Pin/ngày qua 4 RSS feed (`neatnook.ggff.net`).
+- [ ] **Gate kiểm định 05/12:** Check GA4 (`G-NBWFM9J5RJ`) + Pinterest Analytics + soi `trends.pinterest.com` (US). Mục tiêu PASS: ≥ 150 impressions/tuần & ≥ 1–5 outbound clicks đầu tiên.
+- [ ] **P2 (trước 15/12):** Đổi `contactEmail` thật trong `site/site.config.json` & cập nhật lại cron báo cáo VPS.
+- [ ] Khi đạt ≥ 20–30 click/ngày → mua `.com` (~\$10/năm) + tạo Payoneer Individual + mở Amazon Associates US + AdSense.
