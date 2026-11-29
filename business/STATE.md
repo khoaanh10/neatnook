@@ -7,8 +7,10 @@ Cập nhật: 2026-11-29 (Ngày 4)
 - **Chi phí đã chi**: **0 USD**
 - **Doanh thu**: 0 USD
 - **Chỉ số Pinterest (29/11 — Ngày 4)**: **36 Pin đã lên sóng** · **30 Impressions** (7 ngày, tăng từ 13 hôm qua; **+27 Impressions riêng trong 24h qua**) · **0 Outbound clicks / 0 Saves** (đang giai đoạn lập chỉ mục) · Top Pin: *8 Under-Sink Organizers* (**27 impressions**, 25 trong 24h qua); 21 Pin đã bắt đầu có hiển thị; Pin bán kit Gumroad \$5 có **2 impressions**.
-- **Website live (HTTPS miễn phí)**: https://neatnook.ggff.net/ (Custom Domain trên GitHub Pages qua Cloudflare DNS; tự động 301 từ `khoaanh10.github.io/neatnook/` · 15 bài tạp chí + GA4 `G-NBWFM9J5RJ` + khung bán PDF \$5)
-- **Sản phẩm số live trên Gumroad (\$5)**: https://khoaanh4.gumroad.com/l/aqhxc (*The January Apartment Reset Kit + 72 Minimalist Pantry & Fridge Labels*, đã nối TPBank Payout & Publish!)
+- **Website live (HTTPS miễn phí)**: https://neatnook.ggff.net/ (Custom Domain trên GitHub Pages qua Cloudflare DNS; tự động 301 từ `khoaanh10.github.io/neatnook/` · **20 bài tạp chí** đều 5–5–5–5 cho 4 Board + GA4 `G-NBWFM9J5RJ` + 2 khung bán PDF \$5 theo chuyên mục)
+- **Sản phẩm số live trên Gumroad (2 bộ \$5, đã nối TPBank Payout)**:
+  1. https://khoaanh4.gumroad.com/l/aqhxc (*The January Apartment Reset Kit + 72 Minimalist Pantry & Fridge Labels* — 12 trang PDF)
+  2. https://khoaanh4.gumroad.com/l/xglee (*The Calm Desk & Weekly Focus Reset Kit + 48 Minimalist Cable & Drawer Labels* — 10 trang PDF, gắn tự động vào mọi bài Desk)
 - **Repo GitHub**: https://github.com/khoaanh10/neatnook
 - **Pinterest Business**: `NeatNook` (`https://www.pinterest.com/neatnookguide/`) — Đã Claim Website `neatnook.ggff.net` (và giữ nguyên `khoaanh10.github.io/neatnook`) + đã đổi link profile sang `neatnook.ggff.net` + Avatar + Bio SEO + 8/8 Board công khai
 - **Pinterest RSS Auto-Publish (4/4 chuyên mục tự động 100% trên `neatnook.ggff.net`, không cần API!)**:
@@ -19,8 +21,8 @@ Cập nhật: 2026-11-29 (Ngày 4)
 - **Pinterest Developers App**: `NeatNook Pin Publisher` (`App ID: 1644049`) — Bị từ chối Trial access (đã thay thế hoàn toàn bằng **Pinterest RSS Auto-Publish** miễn phí & an toàn 100%!)
 - **Google Search Console**: Đã xác minh **`https://neatnook.ggff.net/`** (tự động qua GA4) & nộp `https://neatnook.ggff.net/sitemap.xml` → **`Thành công` (19 trang đã khám phá)** (giữ nguyên bản cũ `khoaanh10.github.io/neatnook/`)
 - **Google Analytics 4 (GA4)**: Đã tạo & gắn mã **`G-NBWFM9J5RJ`** (tự động đo lượt xem bài + sự kiện `amazon_click` & `gumroad_click`)
-- **Flipboard Magazine**: https://flipboard.com/@anhnguynkhoa/neatnook-small-space-living-9c9ekldgy (đã đăng 3 bài đầu tiên)
-- **Kho nội dung**: **15 bài viết** · **75 ảnh Pin dọc 1000×1500px** (ảnh thật Unsplash + AI, đã ẩn `github.io` trên ảnh)
+- **Flipboard Magazine**: https://flipboard.com/@anhnguynkhoa/neatnook-small-space-living-9c9ekldgy (đã đăng **15 Stories**)
+- **Kho nội dung**: **20 bài viết** (đều 5–5–5–5 cho 4 Board chính) · **100 ảnh Pin dọc 1000×1500px** (có layout *Before → After / Problem → Fix*, ảnh thật Unsplash, đã ẩn `github.io` trên ảnh)
 - **Pin đã đăng & hẹn lịch (9 Pin phủ đều 8 Board)**:
   - **25/11 (Đã đăng live — 3 Pin)**: Kitchen Under-Sink · Minimalist Desk Cables · No-Drill Bathroom
   - **26/11 (Đã hẹn lịch — 3 Pin)**: 09:00 Fridge & Pantry · 14:00 Kitchen Countertop · 20:00 Tiny Entryway
