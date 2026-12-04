@@ -295,8 +295,13 @@ def render_checklist_pin(post: dict, headline: str, out_path: Path):
     img.save(out_path, "PNG", optimize=True)
 
 
-def build_curiosity_hook(post: dict, hook: str, style_name: str) -> str:
+def build_curiosity_hook(post: dict, hook: str, style_name: str, pin_idx: int = 0) -> str:
     """Create high-CTR pain-point / curiosity-gap headline variations for upcoming drip Pins."""
+    if pin_idx == 0 and post.get("slug") in {
+        "l-shaped-under-sink-organizer-pipe-guide",
+        "deep-kitchen-cabinet-pull-out-organizers-under-30",
+    }:
+        return hook
     num = str(len(post.get("items", [])))
     cat = (post.get("category") or "").lower()
     if style_name == "split_problem_fix":
@@ -313,67 +318,83 @@ def build_curiosity_hook(post: dict, hook: str, style_name: str) -> str:
     return hook
 
 
+def find_problem_fix_pair(post: dict, bgs: list[Path]) -> tuple[Path, Path, str, str]:
+    """Select genuine cluttered 'Before' + organized 'After' photos for maximum Pinterest CTR."""
+    slug = post.get("slug", "")
+    cat = (post.get("category") or "").lower()
+    before_kitchen = BG_DIR / "_before-kitchen.jpg"
+    after_undersink = BG_DIR / "_after-under-sink.jpg"
+    before_desk = BG_DIR / "_before-desk.jpg"
+
+    if "under-sink" in slug and before_kitchen.exists() and after_undersink.exists():
+        return before_kitchen, after_undersink, "BEFORE: PIPE CHAOS", "AFTER: L-RACK FIX"
+    if cat == "kitchen" and before_kitchen.exists():
+        return before_kitchen, bgs[0], "BEFORE: CABINET MESS", "AFTER: 10-MIN FIX"
+    if cat == "desk" and before_desk.exists():
+        return before_desk, bgs[0], "BEFORE: CORD TANGLED", "AFTER: ZERO-DRILL FIX"
+    return bgs[0], bgs[1 % len(bgs)], "THE CLUTTER PROBLEM", "THE 5-MIN FIX"
+
+
 def render_problem_fix_split(post: dict, headline: str, bgs: list[Path], out_path: Path):
-    """Style 4: High-CTR Before/After & Problem->Fix Split Pin with Curiosity-Gap Band."""
+    """Style 4: High-CTR Before/After & Problem->Fix Split Pin with True Clutter Contrast."""
     img = Image.new("RGB", (W, H), "#FAF7F2")
     gap = 16
     half_h = (H - gap * 3) // 2
-    p1 = load_fit(bgs[0], W - gap * 2, half_h)
-    p2 = load_fit(bgs[1 % len(bgs)], W - gap * 2, half_h)
+    before_img, after_img, b1_text, b2_text = find_problem_fix_pair(post, bgs)
+    p1 = load_fit(before_img, W - gap * 2, half_h)
+    p2 = load_fit(after_img, W - gap * 2, half_h)
     img.paste(p1, (gap, gap))
     img.paste(p2, (gap, gap * 2 + half_h))
 
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
 
-    # Subtle dark scrim on top photo to suggest "problem/clutter" contrast
-    od.rectangle([gap, gap, W - gap, gap + half_h], fill=(28, 24, 20, 42))
+    # Subtle dark scrim on top photo to sharpen badge contrast
+    od.rectangle([gap, gap, W - gap, gap + half_h], fill=(28, 24, 20, 34))
 
-    # Top-left "THE PROBLEM" badge
-    f_badge = load_font("bold", 25)
-    b1_text = "THE CLUTTER PROBLEM"
+    # Top-left "BEFORE" badge (high-contrast rust red)
+    f_badge = load_font("bold", 26)
     b1 = od.textbbox((0, 0), b1_text, font=f_badge)
-    b1_w = (b1[2] - b1[0]) + 46
-    od.rounded_rectangle([42, 42, 42 + b1_w, 96], radius=27, fill=(166, 83, 54, 242))
-    od.text((65, 54), b1_text, font=f_badge, fill=(255, 255, 255, 255))
+    b1_w = (b1[2] - b1[0]) + 48
+    od.rounded_rectangle([40, 40, 40 + b1_w, 96], radius=28, fill=(178, 58, 38, 246))
+    od.text((64, 52), b1_text, font=f_badge, fill=(255, 255, 255, 255))
 
-    # Bottom-left "THE 5-MIN FIX" badge
-    b2_text = "THE 5-MIN FIX"
+    # Bottom-left "AFTER" badge (deep forest green)
     b2 = od.textbbox((0, 0), b2_text, font=f_badge)
-    b2_w = (b2[2] - b2[0]) + 46
-    od.rounded_rectangle([42, H - 102, 42 + b2_w, H - 48], radius=27, fill=(44, 74, 62, 245))
-    od.text((65, H - 90), b2_text, font=f_badge, fill=(255, 255, 255, 255))
+    b2_w = (b2[2] - b2[0]) + 48
+    od.rounded_rectangle([40, H - 102, 40 + b2_w, H - 46], radius=28, fill=(34, 84, 61, 248))
+    od.text((64, H - 90), b2_text, font=f_badge, fill=(255, 255, 255, 255))
 
-    # Center editorial curiosity-gap card
-    band_top, band_bot = 480, 1020
-    od.rounded_rectangle([48, band_top, W - 48, band_bot], radius=26, fill=(253, 251, 247, 250))
-    od.rounded_rectangle([48, band_top, W - 48, band_bot], radius=26, outline=(166, 83, 54, 220), width=4)
+    # Compact center curiosity-gap band so more of Before & After photos stay visible!
+    band_top, band_bot = 530, 975
+    od.rounded_rectangle([46, band_top, W - 46, band_bot], radius=26, fill=(253, 251, 247, 250))
+    od.rounded_rectangle([46, band_top, W - 46, band_bot], radius=26, outline=(166, 83, 54, 230), width=4)
 
     img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
     d = ImageDraw.Draw(img)
 
-    tag = "BEFORE  ->  AFTER RESET"
-    f_tag = load_font("bold", 23)
+    tag = "RENTER-FRIENDLY  ·  NO DRILL"
+    f_tag = load_font("bold", 22)
     tb = d.textbbox((0, 0), tag, font=f_tag)
-    tw = (tb[2] - tb[0]) + 44
-    d.rounded_rectangle([(W - tw) // 2, band_top + 32, (W + tw) // 2, band_top + 78], radius=23, fill="#EFE5DA")
-    d.text(((W - (tb[2] - tb[0])) // 2, band_top + 42), tag, font=f_tag, fill="#A65336")
+    tw = (tb[2] - tb[0]) + 42
+    d.rounded_rectangle([(W - tw) // 2, band_top + 26, (W + tw) // 2, band_top + 70], radius=22, fill="#EFE5DA")
+    d.text(((W - (tb[2] - tb[0])) // 2, band_top + 36), tag, font=f_tag, fill="#A65336")
 
-    f_title = load_font("serif_bold", 56)
-    draw_wrapped(d, headline, f_title, 86, band_top + 106, max_chars=23, fill="#1A1917", line_spacing=1.18, align="center", box_w=W - 172)
+    f_title = load_font("serif_bold", 54)
+    draw_wrapped(d, headline, f_title, 82, band_top + 92, max_chars=24, fill="#1A1917", line_spacing=1.15, align="center", box_w=W - 164)
 
-    cta_text = f"TAP FOR ALL {len(post.get('items', []))} PICKS  ->"
-    f_cta = load_font("bold", 27)
+    cta_text = f"SEE EXACT SIZES & {len(post.get('items', []))} PICKS  ->"
+    f_cta = load_font("bold", 26)
     cb = d.textbbox((0, 0), cta_text, font=f_cta)
     cw = (cb[2] - cb[0]) + 56
-    cta_y = band_bot - 122
-    d.rounded_rectangle([(W - cw) // 2, cta_y, (W + cw) // 2, cta_y + 62], radius=31, fill="#2C4A3E")
+    cta_y = band_bot - 110
+    d.rounded_rectangle([(W - cw) // 2, cta_y, (W + cw) // 2, cta_y + 60], radius=30, fill="#A65336")
     d.text(((W - (cb[2] - cb[0])) // 2, cta_y + 15), cta_text, font=f_cta, fill="#FFFFFF")
 
     br = get_brand_footer()
-    f_br = load_font("bold", 21)
+    f_br = load_font("bold", 20)
     bb = d.textbbox((0, 0), br, font=f_br)
-    d.text(((W - (bb[2] - bb[0])) // 2, band_bot - 42), br, font=f_br, fill="#6E685F")
+    d.text(((W - (bb[2] - bb[0])) // 2, band_bot - 36), br, font=f_br, fill="#6E685F")
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_path, "PNG", optimize=True)
@@ -384,16 +405,24 @@ def main():
     queue = []
     base_url = SITE_CONFIG["baseUrl"].rstrip("/")
 
+    lead_split_slugs = {
+        "l-shaped-under-sink-organizer-pipe-guide",
+        "deep-kitchen-cabinet-pull-out-organizers-under-30",
+    }
+
     for post_file in sorted(POSTS_DIR.glob("*.json")):
         post = json.loads(post_file.read_text(encoding="utf-8"))
         slug = post["slug"]
         hooks = post.get("pinHooks") or [post["title"]]
         bgs = find_backgrounds(slug)
 
-        styles = ["collage_2photo", "collage_3photo", "bignum_hero", "split_problem_fix", "checklist"]
+        if slug in lead_split_slugs:
+            styles = ["split_problem_fix", "collage_2photo", "bignum_hero", "collage_3photo", "checklist"]
+        else:
+            styles = ["collage_2photo", "collage_3photo", "bignum_hero", "split_problem_fix", "checklist"]
         for i, style_name in enumerate(styles):
             pin_path = OUT_DIR / slug / f"pin-{i + 1}.png"
-            hook = build_curiosity_hook(post, hooks[i % len(hooks)], style_name)
+            hook = build_curiosity_hook(post, hooks[i % len(hooks)], style_name, i)
             if bgs and style_name == "collage_2photo":
                 render_collage_2photo(post, hook, bgs, pin_path)
             elif bgs and style_name == "collage_3photo":

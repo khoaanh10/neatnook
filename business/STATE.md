@@ -1,12 +1,12 @@
 # STATE — NeatNook (`pinterest-org`)
 
-Cập nhật: 2026-11-29 (Ngày 4)
+Cập nhật: 2026-12-04 (Ngày 9)
 
 ## Trạng thái hiện tại
 - **Giai đoạn**: C. Đang chạy tự động 100% (RSS Auto-Publish + GitHub Actions Cron)
 - **Chi phí đã chi**: **0 USD**
 - **Doanh thu**: 0 USD
-- **Chỉ số Pinterest (29/11 — Ngày 4)**: **36 Pin đã lên sóng** · **30 Impressions** (7 ngày, tăng từ 13 hôm qua; **+27 Impressions riêng trong 24h qua**) · **0 Outbound clicks / 0 Saves** (đang giai đoạn lập chỉ mục) · Top Pin: *8 Under-Sink Organizers* (**27 impressions**, 25 trong 24h qua); 21 Pin đã bắt đầu có hiển thị; Pin bán kit Gumroad \$5 có **2 impressions**.
+- **Chỉ số Pinterest (04/12 — Ngày 9)**: **63 Pin đã lên sóng** (+3 Pin mới đúng chuẩn RSS 3 Pin/ngày!) · **155 Impressions (7 ngày)** / **156 Impressions (30 ngày)** — tăng vọt **+64 chỉ sau 1 ngày** (`13 → 30 → 45 → 54 → 91 → 155`, **vượt mốc ≥ 150 imp/tuần sớm 1 ngày trước Gate 05/12!**) · **79 monthly views** · **0 Outbound clicks / 0 Saves** · Top Pin: *8 Under-Sink Organizers* (**83 imp** + Pin #2 cùng bài **9 imp** = **92 imp riêng chủ đề Under-Sink**), *Hide Every Desk Cable* (12 imp), *7 No-Drill Bathroom* (9 imp), *January Apartment Reset Kit \$5 PDF* (7 imp).
 - **Website live (HTTPS miễn phí)**: https://neatnook.ggff.net/ (Custom Domain trên GitHub Pages qua Cloudflare DNS; tự động 301 từ `khoaanh10.github.io/neatnook/` · **20 bài tạp chí** đều 5–5–5–5 cho 4 Board + GA4 `G-NBWFM9J5RJ` + 2 khung bán PDF \$5 theo chuyên mục)
 - **Sản phẩm số live trên Gumroad (2 bộ \$5, đã nối TPBank Payout)**:
   1. https://khoaanh4.gumroad.com/l/aqhxc (*The January Apartment Reset Kit + 72 Minimalist Pantry & Fridge Labels* — 12 trang PDF)

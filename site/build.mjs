@@ -49,7 +49,7 @@ const findPostImages = (slug) => {
   return list;
 };
 
-const layout = ({ title, description, canonicalPath = '/', body, ogType = 'website', ogImage = '' }) => {
+const layout = ({ title, description, canonicalPath = '/', body, ogType = 'website', ogImage = '', jsonLd = '' }) => {
   const fullTitle = title === config.siteName ? `${config.siteName} — ${config.tagline}` : `${title} | ${config.siteName}`;
   const canonical = `${config.baseUrl.replace(/\/$/, '')}${canonicalPath}`;
   const pinterestMeta = config.pinterestVerifyMeta
@@ -60,6 +60,9 @@ const layout = ({ title, description, canonicalPath = '/', body, ogType = 'websi
     : '';
   const ogImgMeta = ogImage
     ? `\n  <meta property="og:image" content="${esc(ogImage)}">`
+    : '';
+  const jsonLdScript = jsonLd
+    ? `\n  <script type="application/ld+json">${jsonLd}</script>`
     : '';
   const ga4Script = config.ga4MeasurementId
     ? `\n  <script async src="https://www.googletagmanager.com/gtag/js?id=${esc(config.ga4MeasurementId)}"></script>
@@ -78,7 +81,7 @@ const layout = ({ title, description, canonicalPath = '/', body, ogType = 'websi
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description || config.description)}">
   <meta property="og:url" content="${esc(canonical)}">
-  <meta property="og:site_name" content="${esc(config.siteName)}">${ogImgMeta}${pinterestMeta}${googleMeta}${ga4Script}
+  <meta property="og:site_name" content="${esc(config.siteName)}">${ogImgMeta}${pinterestMeta}${googleMeta}${jsonLdScript}${ga4Script}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
@@ -168,10 +171,12 @@ const renderPost = (post, allPosts) => {
       </section>`
     : '';
 
-  const related = allPosts.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const sameCat = allPosts.filter((p) => p.slug !== post.slug && p.category === post.category);
+  const otherCat = allPosts.filter((p) => p.slug !== post.slug && p.category !== post.category);
+  const related = [...sameCat, ...otherCat].slice(0, 3);
   const relatedHtml = related.length
     ? `<section class="related-section">
-        <h2>More Small-Space Guides</h2>
+        <h2>More ${esc(post.categoryLabel || 'Small-Space')} Guides</h2>
         <div class="related-grid">
           ${related
             .map(
@@ -246,13 +251,48 @@ const renderPost = (post, allPosts) => {
     ${relatedHtml}
   </article>`;
 
+  const baseUrlClean = config.baseUrl.replace(/\/$/, '');
+  const postUrl = `${baseUrlClean}/posts/${post.slug}/`;
+  const postImgUrl = post._imageFile ? `${baseUrlClean}/images/${post._imageFile}` : '';
+  const graph = [
+    {
+      '@type': 'Article',
+      headline: post.title,
+      description: post.metaDescription,
+      dateModified: post.updatedAt,
+      datePublished: post.updatedAt,
+      mainEntityOfPage: postUrl,
+      ...(postImgUrl ? { image: [postImgUrl] } : {}),
+      author: { '@type': 'Organization', name: `${config.siteName} Editorial`, url: baseUrlClean },
+      publisher: { '@type': 'Organization', name: config.siteName, url: baseUrlClean }
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrlClean}/` },
+        { '@type': 'ListItem', position: 2, name: post.title, item: postUrl }
+      ]
+    }
+  ];
+  if ((post.faqs || []).length) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: post.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a }
+      }))
+    });
+  }
+
   return layout({
     title: post.title,
     description: post.metaDescription,
     canonicalPath: `/posts/${post.slug}/`,
     body,
     ogType: 'article',
-    ogImage: post._imageFile ? `${config.baseUrl.replace(/\/$/, '')}/images/${post._imageFile}` : ''
+    ogImage: postImgUrl,
+    jsonLd: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
   });
 };
 
