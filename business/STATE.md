@@ -7,7 +7,7 @@ Cập nhật: 2026-12-04 (Ngày 9)
 - **Chi phí đã chi**: **0 USD**
 - **Doanh thu**: 0 USD
 - **Chỉ số Pinterest (04/12 — Ngày 9)**: **63 Pin đã lên sóng** (+3 Pin mới đúng chuẩn RSS 3 Pin/ngày!) · **155 Impressions (7 ngày)** / **156 Impressions (30 ngày)** — tăng vọt **+64 chỉ sau 1 ngày** (`13 → 30 → 45 → 54 → 91 → 155`, **vượt mốc ≥ 150 imp/tuần sớm 1 ngày trước Gate 05/12!**) · **79 monthly views** · **0 Outbound clicks / 0 Saves** · Top Pin: *8 Under-Sink Organizers* (**83 imp** + Pin #2 cùng bài **9 imp** = **92 imp riêng chủ đề Under-Sink**), *Hide Every Desk Cable* (12 imp), *7 No-Drill Bathroom* (9 imp), *January Apartment Reset Kit \$5 PDF* (7 imp).
-- **Website live (HTTPS miễn phí)**: https://neatnook.ggff.net/ (Custom Domain trên GitHub Pages qua Cloudflare DNS; tự động 301 từ `khoaanh10.github.io/neatnook/` · **20 bài tạp chí** đều 5–5–5–5 cho 4 Board + GA4 `G-NBWFM9J5RJ` + 2 khung bán PDF \$5 theo chuyên mục)
+- **Website live (HTTPS miễn phí)**: https://neatnook.ggff.net/ (Custom Domain trên GitHub Pages qua Cloudflare DNS; **22 bài tạp chí** có đủ **JSON-LD Schema (`Article` + `FAQPage` + `BreadcrumbList`)**, internal link theo cluster cùng chuyên mục, GA4 `G-NBWFM9J5RJ`, và 2 khung bán PDF \$5 theo chuyên mục)
 - **Sản phẩm số live trên Gumroad (2 bộ \$5, đã nối TPBank Payout)**:
   1. https://khoaanh4.gumroad.com/l/aqhxc (*The January Apartment Reset Kit + 72 Minimalist Pantry & Fridge Labels* — 12 trang PDF)
   2. https://khoaanh4.gumroad.com/l/xglee (*The Calm Desk & Weekly Focus Reset Kit + 48 Minimalist Cable & Drawer Labels* — 10 trang PDF, gắn tự động vào mọi bài Desk)
@@ -22,7 +22,7 @@ Cập nhật: 2026-12-04 (Ngày 9)
 - **Google Search Console**: Đã xác minh **`https://neatnook.ggff.net/`** (tự động qua GA4) & nộp `https://neatnook.ggff.net/sitemap.xml` → **`Thành công` (19 trang đã khám phá)** (giữ nguyên bản cũ `khoaanh10.github.io/neatnook/`)
 - **Google Analytics 4 (GA4)**: Đã tạo & gắn mã **`G-NBWFM9J5RJ`** (tự động đo lượt xem bài + sự kiện `amazon_click` & `gumroad_click`)
 - **Flipboard Magazine**: https://flipboard.com/@anhnguynkhoa/neatnook-small-space-living-9c9ekldgy (đã đăng **15 Stories**)
-- **Kho nội dung**: **20 bài viết** (đều 5–5–5–5 cho 4 Board chính) · **100 ảnh Pin dọc 1000×1500px** (có layout *Before → After / Problem → Fix*, ảnh thật Unsplash, đã ẩn `github.io` trên ảnh)
+- **Kho nội dung**: **22 bài viết** (đã bồi thêm 2 bài chuyên sâu đánh thẳng vào mỏ vàng *Under-Sink Pipes* & *Pull-Out Deep Cabinets*) · **110 ảnh Pin dọc 1000×1500px** (nâng cấp mẫu *Before → After* dùng **ảnh bừa bộn thật đối lập ảnh gọn gàng thật quanh ống nước PVC & dây điện gầm bàn**)
 - **Pin đã đăng & hẹn lịch (9 Pin phủ đều 8 Board)**:
   - **25/11 (Đã đăng live — 3 Pin)**: Kitchen Under-Sink · Minimalist Desk Cables · No-Drill Bathroom
   - **26/11 (Đã hẹn lịch — 3 Pin)**: 09:00 Fridge & Pantry · 14:00 Kitchen Countertop · 20:00 Tiny Entryway
