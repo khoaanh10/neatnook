@@ -126,6 +126,23 @@ const renderPost = (post, allPosts) => {
 
   const extraImgs = post._extraImages || [];
 
+  const isDeskPost = post.category === 'desk' && config.gumroadDeskKitUrl;
+  const kitBox = isDeskPost
+    ? `<aside class="kit-callout">
+        <div class="kit-kicker">NeatNook Workspace Printable &middot; $5 Instant Download</div>
+        <h3>The Calm Desk &amp; Weekly Focus Reset Kit + 48 Minimalist Labels</h3>
+        <p>Want a step-by-step workspace reset? Grab our 10-page US Letter PDF with a 15-minute desk &amp; cable audit, weekly top-3 focus planner, Friday shutdown ritual, and 48 minimalist cable &amp; drawer labels.</p>
+        <a class="cta-link" href="${esc(config.gumroadDeskKitUrl)}" target="_blank" rel="noopener">Get the Desk Reset Kit ($5) &#8599;</a>
+      </aside>`
+    : config.gumroadKitUrl
+      ? `<aside class="kit-callout">
+          <div class="kit-kicker">NeatNook Printable Edition &middot; $5 Instant Download</div>
+          <h3>The January Apartment Reset Kit + 72 Minimalist Labels</h3>
+          <p>Want a step-by-step printable plan? Grab our 12-page US Letter PDF with a 30-day 15-minute declutter calendar, room checklists, cabinet measuring card, and 72 minimalist pantry &amp; fridge labels.</p>
+          <a class="cta-link" href="${esc(config.gumroadKitUrl)}" target="_blank" rel="noopener">Get the Printable Kit ($5) &#8599;</a>
+        </aside>`
+      : '';
+
   const pickSections = post.items
     .map((item, idx) => {
       const num = String(idx + 1).padStart(2, '0');
@@ -133,10 +150,16 @@ const renderPost = (post, allPosts) => {
       const url = buildAmazonUrl(item);
 
       let inlineBreak = '';
+      if (idx === 1 && kitBox) {
+        inlineBreak += kitBox;
+      }
       if (idx === 2 && extraImgs[0]) {
-        inlineBreak = `<figure class="inline-photo"><img src="${esc(withBase(`/images/${extraImgs[0]}`))}" alt="${esc(post.title)} inspiration" loading="lazy"><figcaption>Clean, vertical storage keeps compact spaces calm and easy to reset daily.</figcaption></figure>`;
+        const cap0 = post.slug.includes('pipe-guide')
+          ? 'Real apartment under-sink cabinets rarely have empty rectangular shelves — measuring pipe clearance first prevents wasted buys.'
+          : 'Thoughtful vertical zones keep compact apartment spaces easy to maintain every day.';
+        inlineBreak += `<figure class="inline-photo"><img src="${esc(withBase(`/images/${extraImgs[0]}`))}" alt="${esc(post.title)} layout detail" loading="lazy"><figcaption>${esc(cap0)}</figcaption></figure>`;
       } else if (idx === 5 && extraImgs[1]) {
-        inlineBreak = `<figure class="inline-photo"><img src="${esc(withBase(`/images/${extraImgs[1]}`))}" alt="${esc(post.categoryLabel)} styling" loading="lazy"><figcaption>Stick to warm neutrals and hidden zones so small rooms feel open.</figcaption></figure>`;
+        inlineBreak += `<figure class="inline-photo"><img src="${esc(withBase(`/images/${extraImgs[1]}`))}" alt="${esc(post.categoryLabel)} styling" loading="lazy"><figcaption>Stick to warm neutrals and clear pull-out zones so small rooms stay clutter-free.</figcaption></figure>`;
       }
 
       const skipHtml = item.skipIf
@@ -197,28 +220,19 @@ const renderPost = (post, allPosts) => {
     ? `<figure class="post-hero"><img src="${esc(withBase(`/images/${post._imageFile}`))}" alt="${esc(post.title)}" loading="eager"><figcaption>${esc(post.categoryLabel || 'Small-Space Living')} — curated practical picks for everyday rentals.</figcaption></figure>`
     : '';
 
-  const isDeskPost = post.category === 'desk' && config.gumroadDeskKitUrl;
-  const kitBox = isDeskPost
-    ? `<aside class="kit-callout">
-        <div class="kit-kicker">NeatNook Workspace Printable &middot; $5 Instant Download</div>
-        <h3>The Calm Desk &amp; Weekly Focus Reset Kit + 48 Minimalist Labels</h3>
-        <p>Want a step-by-step workspace reset? Grab our 10-page US Letter PDF with a 15-minute desk &amp; cable audit, weekly top-3 focus planner, Friday shutdown ritual, and 48 minimalist cable &amp; drawer labels.</p>
-        <a class="cta-link" href="${esc(config.gumroadDeskKitUrl)}" target="_blank" rel="noopener">Get the Desk Reset Kit ($5) &#8599;</a>
-      </aside>`
-    : config.gumroadKitUrl
-      ? `<aside class="kit-callout">
-          <div class="kit-kicker">NeatNook Printable Edition &middot; $5 Instant Download</div>
-          <h3>The January Apartment Reset Kit + 72 Minimalist Labels</h3>
-          <p>Want a step-by-step printable plan? Grab our 12-page US Letter PDF with a 30-day 15-minute declutter calendar, room checklists, cabinet measuring card, and 72 minimalist pantry &amp; fridge labels.</p>
-          <a class="cta-link" href="${esc(config.gumroadKitUrl)}" target="_blank" rel="noopener">Get the Printable Kit ($5) &#8599;</a>
-        </aside>`
-      : '';
-
   const quickTableHtml = (post.quickTable || []).length
     ? `<div class="quick-table-wrap"><table class="quick-table">
-        <thead><tr><th>Option</th><th>Best For</th><th>Fit / Watch Out</th></tr></thead>
+        <thead><tr><th>Option (Quick Shop)</th><th>Best For</th><th>Fit / Watch Out</th></tr></thead>
         <tbody>${post.quickTable
-          .map((r) => `<tr><td><strong>${esc(r.name || r.pick)}</strong></td><td>${esc(r.bestFor)}</td><td>${esc(r.watchOut || [r.fits, r.priceTier].filter(Boolean).join(' · ') || '—')}</td></tr>`)
+          .map((r, rIdx) => {
+            const label = r.name || r.pick || 'Top Pick';
+            const matched =
+              post.items.find((it) => it.name.toLowerCase().includes(label.toLowerCase().split(' ').slice(0, 2).join(' '))) ||
+              post.items[rIdx] ||
+              { amazonSearchQuery: label };
+            const qUrl = buildAmazonUrl(matched);
+            return `<tr><td><strong><a href="${esc(qUrl)}" target="_blank" rel="nofollow sponsored noopener">${esc(label)} &#8599;</a></strong></td><td>${esc(r.bestFor)}</td><td>${esc(r.watchOut || [r.fits, r.priceTier].filter(Boolean).join(' · ') || '—')}</td></tr>`;
+          })
           .join('')}</tbody>
       </table></div>`
     : '';
@@ -239,14 +253,13 @@ const renderPost = (post, allPosts) => {
     ${heroImg}
     <p class="disclosure-note">${esc(config.disclosureShort)}</p>
     <p class="lead-intro">${esc(post.intro)}</p>
+    ${quickTableHtml}
     <div class="toc">
       <h3>In This Guide</h3>
       <ol>${tocItems}</ol>
     </div>
-    ${quickTableHtml}
     ${stepsHtml}
     ${pickSections}
-    ${kitBox}
     ${faqHtml}
     ${relatedHtml}
   </article>`;
@@ -362,7 +375,7 @@ const posts = fs.existsSync(postsDir)
           post._extraImages = imgs.slice(1).map((im) => im.filename);
         }
         post._pinImages = {};
-        for (let n = 1; n <= 5; n++) {
+        for (let n = 1; n <= 7; n++) {
           const pinSrc = path.join(pinOutDir, post.slug, `pin-${n}.png`);
           if (fs.existsSync(pinSrc)) {
             const fname = `${post.slug}-pin-${n}.png`;
@@ -441,15 +454,32 @@ if (config.customDomain) {
   fs.writeFileSync(path.join(distDir, 'CNAME'), `${config.customDomain.trim()}\n`, 'utf8');
 }
 
-// Deterministic Daily RSS Drip (3 fresh Pins/day starting 2026-11-27, zero duplicates)
+// Deterministic Daily RSS Drip:
+// - V1 frozen at 33 items (2026-11-27 .. 2026-12-07, 3/day) so already-published GUIDs/pubDates never shift or burst.
+// - V2 starts 2026-12-08 at 4 fresh Pins/day, prioritizing 0%-AI Size Diagrams (pin-6), Native UGC (pin-7), and Before->After (pin-4) on top clusters first.
 const DRIP_START = '2026-11-27';
-const PINS_PER_DAY = 3;
+const V1_FROZEN_COUNT = 33;
+const V1_PINS_PER_DAY = 3;
+const DRIP_V2_START = '2026-12-08';
+const V2_PINS_PER_DAY = 4;
 const todayStr = process.env.DRIP_DATE || new Date().toISOString().slice(0, 10);
 const msPerDay = 86400000;
-const daysElapsed = Math.floor((Date.parse(todayStr + 'T00:00:00Z') - Date.parse(DRIP_START + 'T00:00:00Z')) / msPerDay) + 1;
-const dripCount = Math.max(0, daysElapsed) * PINS_PER_DAY;
 
-// Build all RSS entries: Wave 0 (pin-1, already live Nov 26) + Drip Queue (pin-2..pin-5)
+const buildPinSeoDesc = (p, pinTitle, pinNum) => {
+  const topNames = (p.items || [])
+    .slice(0, 2)
+    .map((it) => it.name)
+    .join(', ');
+  const angle =
+    pinNum === 6
+      ? 'Save this exact measuring cheat sheet before buying organizers.'
+      : pinNum === 7
+      ? 'Renter-tested, damage-free setup that keeps small spaces clutter-free.'
+      : `Includes ${p.items.length} renter-friendly, no-drill picks (${topNames}).`;
+  return `${pinTitle} — ${p.metaDescription} ${angle}`.slice(0, 490);
+};
+
+// Wave 0 (pin-1)
 const postsBySlug = [...posts].sort((a, b) => a.slug.localeCompare(b.slug));
 const allRssEntries = [];
 
@@ -466,31 +496,37 @@ for (const p of postsBySlug) {
     guid: `${base}/posts/${p.slug}/`,
     pubDate: new Date(`${p.updatedAt || '2026-11-25'}T09:00:00Z`).toUTCString(),
     sortTs: Date.parse(`${p.updatedAt || '2026-11-25'}T09:00:00Z`),
-    description: p.metaDescription,
+    description: buildPinSeoDesc(p, p.title, 1),
     imgUrl
   });
 }
 
-const dripQueue = [];
+// Reconstruct exact V1 legacy queue (pin-2..pin-5) and freeze first 33 items
+const legacyV1Queue = [];
 for (let pinNum = 2; pinNum <= 5; pinNum++) {
   for (const p of postsBySlug) {
     if (!p._pinImages?.[pinNum]) continue;
     const hooks = p.pinHooks || [p.title];
-    dripQueue.push({
+    const title = hooks[(pinNum - 1) % hooks.length];
+    legacyV1Queue.push({
       category: p.category,
       slug: p.slug,
       pinNum,
-      title: hooks[(pinNum - 1) % hooks.length],
+      title,
       description: p.metaDescription,
       imgUrl: `${base}/pins/${p._pinImages[pinNum]}`
     });
   }
 }
 
-const releasedDrip = dripQueue.slice(0, dripCount);
-releasedDrip.forEach((item, idx) => {
-  const dayOffset = Math.floor(idx / PINS_PER_DAY);
-  const slotHour = [9, 14, 20][idx % PINS_PER_DAY];
+const v1Days = Math.floor((Date.parse(todayStr + 'T00:00:00Z') - Date.parse(DRIP_START + 'T00:00:00Z')) / msPerDay) + 1;
+const v1ReleasedCount = Math.min(V1_FROZEN_COUNT, Math.max(0, v1Days) * V1_PINS_PER_DAY);
+const releasedV1 = legacyV1Queue.slice(0, v1ReleasedCount);
+const frozenSet = new Set(legacyV1Queue.slice(0, V1_FROZEN_COUNT).map((it) => `${it.slug}#${it.pinNum}`));
+
+releasedV1.forEach((item, idx) => {
+  const dayOffset = Math.floor(idx / V1_PINS_PER_DAY);
+  const slotHour = [9, 14, 20][idx % V1_PINS_PER_DAY];
   const pubTs = Date.parse(DRIP_START + 'T00:00:00Z') + dayOffset * msPerDay + slotHour * 3600000;
   allRssEntries.push({
     category: item.category,
@@ -503,6 +539,65 @@ releasedDrip.forEach((item, idx) => {
     imgUrl: item.imgUrl
   });
 });
+
+// Build prioritized V2 queue (Size Diagram pin-6 -> Native UGC pin-7 -> Before/After pin-4 -> Checklist pin-5 -> remaining)
+const isWinnerPost = (slug) =>
+  slug.includes('under-sink') ||
+  slug.includes('cabinet') ||
+  slug.includes('cable') ||
+  slug.includes('bathroom') ||
+  slug.includes('drawer');
+
+const winnerFirstPosts = [
+  ...postsBySlug.filter((p) => isWinnerPost(p.slug)),
+  ...postsBySlug.filter((p) => !isWinnerPost(p.slug))
+];
+
+const v2Queue = [];
+for (const pinNum of [6, 7, 4, 5, 2, 3]) {
+  for (const p of winnerFirstPosts) {
+    if (!p._pinImages?.[pinNum]) continue;
+    if (frozenSet.has(`${p.slug}#${pinNum}`)) continue;
+    const hooks = p.pinHooks || [p.title];
+    const title =
+      pinNum === 6
+        ? `${hooks[1 % hooks.length]} (Measuring Cheat Sheet)`
+        : pinNum === 7
+        ? hooks[0]
+        : hooks[(pinNum - 1) % hooks.length];
+    v2Queue.push({
+      category: p.category,
+      slug: p.slug,
+      pinNum,
+      title: title.slice(0, 100),
+      description: buildPinSeoDesc(p, title, pinNum),
+      imgUrl: `${base}/pins/${p._pinImages[pinNum]}`
+    });
+  }
+}
+
+const v2Days = Math.floor((Date.parse(todayStr + 'T00:00:00Z') - Date.parse(DRIP_V2_START + 'T00:00:00Z')) / msPerDay) + 1;
+const v2ReleasedCount = todayStr >= DRIP_V2_START ? Math.max(0, v2Days) * V2_PINS_PER_DAY : 0;
+const releasedV2 = v2Queue.slice(0, v2ReleasedCount);
+
+releasedV2.forEach((item, idx) => {
+  const dayOffset = Math.floor(idx / V2_PINS_PER_DAY);
+  const slotHour = [8, 12, 16, 20][idx % V2_PINS_PER_DAY];
+  const pubTs = Date.parse(DRIP_V2_START + 'T00:00:00Z') + dayOffset * msPerDay + slotHour * 3600000;
+  allRssEntries.push({
+    category: item.category,
+    title: item.title,
+    link: `${base}/posts/${item.slug}/?pin=${item.pinNum}`,
+    guid: `${base}/posts/${item.slug}/#pin-${item.pinNum}`,
+    pubDate: new Date(pubTs).toUTCString(),
+    sortTs: pubTs,
+    description: item.description,
+    imgUrl: item.imgUrl
+  });
+});
+
+const releasedDrip = [...releasedV1, ...releasedV2];
+const dripQueue = [...legacyV1Queue.slice(0, V1_FROZEN_COUNT), ...v2Queue];
 
 const buildRssXml = (entries, titleSuffix = '') => {
   const sorted = [...entries].sort((a, b) => b.sortTs - a.sortTs);
