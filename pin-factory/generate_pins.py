@@ -473,8 +473,8 @@ def render_size_diagram(post: dict, headline: str, out_path: Path):
             label = r.get("name") or r.get("pick") or "Top Pick"
             spec = r.get("watchOut") or " · ".join(filter(None, [r.get("fits"), r.get("priceTier"), r.get("bestFor")]))
             d.rounded_rectangle([84, ry, W - 84, ry + 96], radius=14, fill="#F5F0E7", outline="#E2DAD0", width=2)
-            d.text((108, ry + 14), f"0{idx}. {label[:38]}", font=load_font("bold", 26), fill="#1A1917")
-            d.text((108, ry + 54), spec[:56], font=load_font("regular", 22), fill="#5F584F")
+            d.text((108, ry + 14), f"0{idx}. {textwrap.shorten(label, width=40, placeholder='...')}", font=load_font("bold", 26), fill="#1A1917")
+            d.text((108, ry + 54), textwrap.shorten(spec, width=58, placeholder="..."), font=load_font("regular", 22), fill="#5F584F")
             ry += 110
             if ry > H - 210:
                 break
