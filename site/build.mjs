@@ -58,6 +58,9 @@ const layout = ({ title, description, canonicalPath = '/', body, ogType = 'websi
   const googleMeta = config.googleVerifyMeta
     ? `\n  <meta name="google-site-verification" content="${esc(config.googleVerifyMeta)}">`
     : '';
+  const bingMeta = config.bingVerifyMeta
+    ? `\n  <meta name="msvalidate.01" content="${esc(config.bingVerifyMeta)}">`
+    : '';
   const ogImgMeta = ogImage
     ? `\n  <meta property="og:image" content="${esc(ogImage)}">`
     : '';
@@ -81,7 +84,7 @@ const layout = ({ title, description, canonicalPath = '/', body, ogType = 'websi
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description || config.description)}">
   <meta property="og:url" content="${esc(canonical)}">
-  <meta property="og:site_name" content="${esc(config.siteName)}">${ogImgMeta}${pinterestMeta}${googleMeta}${jsonLdScript}${ga4Script}
+  <meta property="og:site_name" content="${esc(config.siteName)}">${ogImgMeta}${pinterestMeta}${googleMeta}${bingMeta}${jsonLdScript}${ga4Script}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
