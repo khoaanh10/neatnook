@@ -9,9 +9,9 @@ Cập nhật: 2026-12-12 (Ngày 17)
 - **Chỉ số Pinterest (12/12 — Ngày 17)**: **`All Pins: 125`** (+7 Pin mới sau 2 ngày) · **215 Impressions (30d, vượt mốc 200!)** / **52 Impressions (7d)** · **Total Audience (30d) vọt lên `34`** (từ 24 hôm 10/12!) · **Monthly Views: `191`** (từ 177) · **🎯 PHÁ BĂNG `2 Engagements` & `Saves` ĐẦU TIÊN TRÊN PINTEREST!** (`0 Outbound clicks`) · Top 2 Pin nổ tương tác: *Hide Every Desk Cable* (**35 imp · 1 Pin Click 3.3% · 1 Save 3.3%**) và *8 No-Drill Wall Storage Hacks Under \$30* (**17 imp · 1 Pin Click 5.9% · 1 Save 5.9%**). Các tấm `Size Diagram` mới lên 2–4 ngày đang ở `1` imp/Pin (chờ đủ 10–14 ngày index; từ `13/12` bắt đầu nhả `Native UGC pin-7`).
 - **Chỉ số GA4 Web (`05/12 – 11/12`)**: **1 Active User (Stowe, United States)** từ **`flipboard / referral`** → đọc bài *Small Closet Vertical Storage Hacks* → **`1 amazon_click`** (`0 gumroad_click`).
 - **Website live (HTTPS chính chủ Let's Encrypt)**: https://neatnook.cv/ (tên miền gốc `.cv` trên `ola.cv` đến `11/12/2027`, chuyển qua Cloudflare Free DNS; đã cài **301 Redirect vĩnh viễn** `neatnook.ggff.net/*` → `https://neatnook.cv/$1` · **22 bài tạp chí** có JSON-LD Schema, cluster internal link, GA4 `G-NBWFM9J5RJ`, email chuyên nghiệp **`hello@neatnook.cv`** + 2 khung bán PDF \$5)
-- **Sản phẩm số live trên Gumroad (2 bộ \$5, đã nối TPBank Payout)**:
-  1. https://khoaanh4.gumroad.com/l/aqhxc (*The January Apartment Reset Kit + 72 Minimalist Pantry & Fridge Labels* — 12 trang PDF)
-  2. https://khoaanh4.gumroad.com/l/xglee (*The Calm Desk & Weekly Focus Reset Kit + 48 Minimalist Cable & Drawer Labels* — 10 trang PDF, gắn tự động vào mọi bài Desk)
+- **Sản phẩm số live trên Gumroad (`shop.neatnook.cv` / `@neatnookguide`, 2 bộ \$5, đã nối TPBank Payout)**:
+  1. https://shop.neatnook.cv/l/january-reset-kit (*The January Apartment Reset Kit + 72 Minimalist Pantry & Fridge Labels* — 12 trang PDF)
+  2. https://shop.neatnook.cv/l/calm-desk-kit (*The Calm Desk & Weekly Focus Reset Kit + 48 Minimalist Cable & Drawer Labels* — 10 trang PDF, gắn tự động vào mọi bài Desk)
 - **Repo GitHub**: https://github.com/khoaanh10/neatnook
 - **Pinterest Business**: `NeatNook` (`https://www.pinterest.com/neatnookguide/`) — Đã Claim Website **`neatnook.cv`** (giữ song song `neatnook.ggff.net` & `khoaanh10.github.io/neatnook`) + đã đổi link profile sang **`neatnook.cv`** + Avatar + Bio SEO + 8/8 Board công khai
 - **Pinterest RSS Auto-Publish (4/4 chuyên mục tự động 100% trên `neatnook.cv`, không cần API!)**:

@@ -69,7 +69,7 @@ const layout = ({ title, description, canonicalPath = '/', body, ogType = 'websi
     : '';
   const ga4Script = config.ga4MeasurementId
     ? `\n  <script async src="https://www.googletagmanager.com/gtag/js?id=${esc(config.ga4MeasurementId)}"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${esc(config.ga4MeasurementId)}');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a||!a.href)return;if(a.href.indexOf('amazon.com')!==-1){gtag('event','amazon_click',{link_url:a.href,page_path:location.pathname});}else if(a.href.indexOf('gumroad.com')!==-1){gtag('event','gumroad_click',{link_url:a.href,page_path:location.pathname});}});</script>`
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${esc(config.ga4MeasurementId)}');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a||!a.href)return;if(a.href.indexOf('amazon.com')!==-1){gtag('event','amazon_click',{link_url:a.href,page_path:location.pathname});}else if(a.href.indexOf('gumroad.com')!==-1||a.href.indexOf('shop.neatnook.cv')!==-1){gtag('event','gumroad_click',{link_url:a.href,page_path:location.pathname});}});</script>`
     : '';
 
   return `<!doctype html>
