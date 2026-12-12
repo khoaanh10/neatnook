@@ -88,6 +88,7 @@ const layout = ({ title, description, canonicalPath = '/', body, ogType = 'websi
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="${esc(withBase('/favicon.svg'))}">
   <link rel="alternate" type="application/rss+xml" title="${esc(config.siteName)} RSS Feed" href="${esc(withBase('/rss.xml'))}">
   <link rel="stylesheet" href="${esc(withBase(`/styles.css?v=${cssVersion}`))}">
 </head>
@@ -362,6 +363,9 @@ ensureDir(distDir);
 ensureDir(distImgDir);
 ensureDir(distPinDir);
 fs.copyFileSync(path.join(__dirname, 'styles.css'), path.join(distDir, 'styles.css'));
+if (fs.existsSync(path.join(__dirname, 'favicon.svg'))) {
+  fs.copyFileSync(path.join(__dirname, 'favicon.svg'), path.join(distDir, 'favicon.svg'));
+}
 
 const posts = fs.existsSync(postsDir)
   ? fs
