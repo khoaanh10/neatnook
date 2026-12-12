@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://neatnook.ggff.net/sitemap.xml
+Sitemap: https://neatnook.cv/sitemap.xml
