@@ -1,14 +1,15 @@
 # STATE — NeatNook (`pinterest-org`)
 
-Cập nhật: 2026-12-12 (Ngày 17)
+Cập nhật: 2026-12-16 (Ngày 21)
 
 ## Trạng thái hiện tại
-- **Giai đoạn**: C. Đang chạy tự động 100% (`DRIP_V2` 4 Pin/ngày + GitHub Actions Cron `:15` sáng/tối)
-- **Chi phí đã chi**: **0 USD**
+- **Giai đoạn**: C. Đang chạy tự động 100% (`DRIP_V2` 4 Pin/ngày trên `neatnook.cv` + GitHub Actions Cron `:15` sáng/tối)
+- **Chi phí đã chi**: **0 USD** *(+ mua tên miền `neatnook.cv` trên `ola.cv`)*
 - **Doanh thu**: 0 USD
-- **Chỉ số Pinterest (12/12 — Ngày 17)**: **`All Pins: 125`** (+7 Pin mới sau 2 ngày) · **215 Impressions (30d, vượt mốc 200!)** / **52 Impressions (7d)** · **Total Audience (30d) vọt lên `34`** (từ 24 hôm 10/12!) · **Monthly Views: `191`** (từ 177) · **🎯 PHÁ BĂNG `2 Engagements` & `Saves` ĐẦU TIÊN TRÊN PINTEREST!** (`0 Outbound clicks`) · Top 2 Pin nổ tương tác: *Hide Every Desk Cable* (**35 imp · 1 Pin Click 3.3% · 1 Save 3.3%**) và *8 No-Drill Wall Storage Hacks Under \$30* (**17 imp · 1 Pin Click 5.9% · 1 Save 5.9%**). Các tấm `Size Diagram` mới lên 2–4 ngày đang ở `1` imp/Pin (chờ đủ 10–14 ngày index; từ `13/12` bắt đầu nhả `Native UGC pin-7`).
-- **Chỉ số GA4 Web (`05/12 – 11/12`)**: **1 Active User (Stowe, United States)** từ **`flipboard / referral`** → đọc bài *Small Closet Vertical Storage Hacks* → **`1 amazon_click`** (`0 gumroad_click`).
-- **Website live (HTTPS chính chủ Let's Encrypt)**: https://neatnook.cv/ (tên miền gốc `.cv` trên `ola.cv` đến `11/12/2027`, chuyển qua Cloudflare Free DNS; đã cài **301 Redirect vĩnh viễn** `neatnook.ggff.net/*` → `https://neatnook.cv/$1` · **22 bài tạp chí** có JSON-LD Schema, cluster internal link, GA4 `G-NBWFM9J5RJ`, email chuyên nghiệp **`hello@neatnook.cv`** + 2 khung bán PDF \$5)
+- **Chỉ số Pinterest (16/12 — Ngày 21)**: **`All Pins: 160`** (+8 Pin mới sau 2 ngày; đủ **22/22 `pin-6`** + **14 `pin-7`** trên RSS) · **378 Impressions (30d, +105 sau 2 ngày!)** / **192 Impressions (7d, +58%)** · **Total Audience (30d) vọt lên `84`** (`51→84`, 7d `56` +93%) · **Monthly Views: `272`** (từ 214) · **Engagements: `4` · Engaged Audience: `2` · Saves: `1`** (`0 Outbound clicks`) · Top #1: *Hide Every Desk Cable* (**125 imp 30d**, 1 Pin Click), #2: *Small Entryway Shoe & Coat Storage* (**52 imp**, 1 Pin Click), #3: *8 No-Drill Wall Storage Under \$30* (**42 imp**, 1 Pin Click, 1 Save). Các tấm `Size Diagram` (`pin-6`) có 9 Pin đang nhận `1–3` imp đầu tiên.
+- **Chỉ số GA4 Web (`09/12 – 15/12`)**: **🚀 BỨT TỐC `34 Active Users (+466.7%)` · `49 Page Views` · `153 Events (+565.2%)`!** **🇺🇸 Mỹ: `19` (+1,800%)**, Canada: `3`, Pháp: `3`, Anh: `2`, Đức: `1`, Đài Loan: `2`, Ấn Độ: `1` · Có **Organic Search đầu tiên (`google / organic: 1`, `bing / organic: 1`)** + Direct `35` · **`2 amazon_click` (28 ngày, 2 users)** · `0 gumroad_click`.
+- **Cửa hàng Gumroad `shop.neatnook.cv`**: Đã có **khóa xanh HTTPS chính chủ (`HTTP/1.1 200 OK`)**!
+- **Website live (HTTPS chính chủ Let's Encrypt)**: https://neatnook.cv/ (tên miền gốc `.cv` trên `ola.cv` đến `11/12/2027`, chuyển qua Cloudflare Free DNS; đã cài **301 Redirect vĩnh viễn** `neatnook.ggff.net/*` → `https://neatnook.cv/$1` · **25 bài tạp chí** có JSON-LD Schema, cluster internal link, GA4 `G-NBWFM9J5RJ`, email chuyên nghiệp **`hello@neatnook.cv`** + 2 khung bán PDF \$5)
 - **Sản phẩm số live trên Gumroad (`shop.neatnook.cv` / `@neatnookguide`, 2 bộ \$5, đã nối TPBank Payout)**:
   1. https://shop.neatnook.cv/l/january-reset-kit (*The January Apartment Reset Kit + 72 Minimalist Pantry & Fridge Labels* — 12 trang PDF)
   2. https://shop.neatnook.cv/l/calm-desk-kit (*The Calm Desk & Weekly Focus Reset Kit + 48 Minimalist Cable & Drawer Labels* — 10 trang PDF, gắn tự động vào mọi bài Desk)
@@ -24,8 +25,8 @@ Cập nhật: 2026-12-12 (Ngày 17)
 - **Bing Webmaster Tools**: Đã xác minh **`https://neatnook.cv/`** (`msvalidate.01`, Owner) & nộp `https://neatnook.cv/sitemap.xml` → **`Processing` (0 lỗi)** — mở khóa index cho Bing, Yahoo, DuckDuckGo, Microsoft Edge & ChatGPT Search!
 - **Google Analytics 4 (GA4)**: Đã tạo & gắn mã **`G-NBWFM9J5RJ`** (tự động đo lượt xem bài + sự kiện `amazon_click` & `gumroad_click`)
 - **Flipboard Magazine**: https://flipboard.com/@anhnguynkhoa/neatnook-small-space-living-9c9ekldgy (đã đăng đủ **22/22 Stories**)
-- **Kho nội dung**: **22 bài viết** (đã đưa CTA Amazon lên `quickTable` đầu bài + đưa hộp bán Gumroad \$5 lên ngay sau Pick #2 + vá sạch lỗi caption) · **154 ảnh Pin dọc 1000×1500px** (7 mẫu/bài, đã thêm **`pin-6` Size Diagram / Measuring Cheat Sheet 0% AI** + **`pin-7` Native UGC >78% ảnh thật** + thay 2 ảnh lệch sản phẩm bằng ảnh Candid iPhone thật)
-- **Lịch RSS `DRIP_V2` (`site/build.mjs`)**: Đã đóng băng an toàn 33 Pin V1 (27/11–07/12) và mở **`DRIP_V2_START = '2026-12-08'`** tốc độ **4 Pin/ngày**, ưu tiên đẩy `Size Diagram 0% AI` (`pin-6`) + `Native UGC` (`pin-7`) + `Before → After` (`pin-4`) của nhóm bài thắng (*Under-Sink*, *Cabinet*, *Desk Cable*, *Bathroom*, *Drawer*) lên trước kèm mô tả giàu từ khóa SEO.
+- **Kho nội dung**: **25 bài viết** (+3 bài cluster mới ngày 21 đánh thẳng vào Top 3 chủ đề thắng: *Standing & Small Desk Cables*, *Narrow Entryway Shoe & Coat Storage*, *Heavy-Duty No-Drill Wall Organizers Under \$25*; có CTA Amazon trên `quickTable` đầu bài + hộp bán Gumroad \$5 sau Pick #2) · **175 ảnh Pin dọc 1000×1500px** (7 mẫu/bài, đã thêm `pin-6` Size Diagram 0% AI riêng cho từng cụm + `pin-7` Native UGC >78% ảnh thật + 5 ảnh Candid iPhone mới)
+- **Lịch RSS `DRIP_V2` (`site/build.mjs`)**: Đã đóng băng an toàn 33 Pin V1 (27/11–07/12) + 36 Pin V2 đầu (08/12–16/12, giữ nguyên 91/91 mục cũ không xê dịch ngày). Hôm nay (16/12) thả thêm 3 Pin Wave-0 mới (`94` mục trên RSS), từ `17/12` ưu tiên nhỏ giọt 18 Pin mới (`pin-6` Size Diagram & `pin-7` UGC trước) ở tốc độ **4 Pin/ngày**.
 - **Pin đã đăng & hẹn lịch (9 Pin phủ đều 8 Board)**:
   - **25/11 (Đã đăng live — 3 Pin)**: Kitchen Under-Sink · Minimalist Desk Cables · No-Drill Bathroom
   - **26/11 (Đã hẹn lịch — 3 Pin)**: 09:00 Fridge & Pantry · 14:00 Kitchen Countertop · 20:00 Tiny Entryway

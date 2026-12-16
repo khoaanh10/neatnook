@@ -463,12 +463,15 @@ if (config.customDomain) {
 
 // Deterministic Daily RSS Drip:
 // - V1 frozen at 33 items (2026-11-27 .. 2026-12-07, 3/day) so already-published GUIDs/pubDates never shift or burst.
-// - V2 starts 2026-12-08 at 4 fresh Pins/day, prioritizing 0%-AI Size Diagrams (pin-6), Native UGC (pin-7), and Before->After (pin-4) on top clusters first.
+// - V2 starts 2026-12-08 at 4 fresh Pins/day; first 36 items (2026-12-08 .. 2026-12-16) from the base 22 posts are frozen so historical GUIDs/pubDates never shift when new posts are added.
+// - Wave 3 posts (updatedAt >= 2026-12-16) get their Wave-0 pin-1 immediately and jump to the front of the remaining V2 queue starting 2026-12-17.
 const DRIP_START = '2026-11-27';
 const V1_FROZEN_COUNT = 33;
 const V1_PINS_PER_DAY = 3;
 const DRIP_V2_START = '2026-12-08';
+const V2_FROZEN_COUNT = 36;
 const V2_PINS_PER_DAY = 4;
+const WAVE3_CUTOFF = '2026-12-16';
 const todayStr = process.env.DRIP_DATE || new Date().toISOString().slice(0, 10);
 const msPerDay = 86400000;
 
@@ -488,6 +491,8 @@ const buildPinSeoDesc = (p, pinTitle, pinNum) => {
 
 // Wave 0 (pin-1)
 const postsBySlug = [...posts].sort((a, b) => a.slug.localeCompare(b.slug));
+const base22Posts = postsBySlug.filter((p) => (p.updatedAt || '') < WAVE3_CUTOFF);
+const wave3Posts = postsBySlug.filter((p) => (p.updatedAt || '') >= WAVE3_CUTOFF);
 const allRssEntries = [];
 
 for (const p of postsBySlug) {
@@ -508,10 +513,10 @@ for (const p of postsBySlug) {
   });
 }
 
-// Reconstruct exact V1 legacy queue (pin-2..pin-5) and freeze first 33 items
+// Reconstruct exact V1 legacy queue (pin-2..pin-5) from base 22 posts ONLY and freeze first 33 items
 const legacyV1Queue = [];
 for (let pinNum = 2; pinNum <= 5; pinNum++) {
-  for (const p of postsBySlug) {
+  for (const p of base22Posts) {
     if (!p._pinImages?.[pinNum]) continue;
     const hooks = p.pinHooks || [p.title];
     const title = hooks[(pinNum - 1) % hooks.length];
@@ -547,7 +552,7 @@ releasedV1.forEach((item, idx) => {
   });
 });
 
-// Build prioritized V2 queue (Size Diagram pin-6 -> Native UGC pin-7 -> Before/After pin-4 -> Checklist pin-5 -> remaining)
+// Build prioritized V2 queue: freeze first 36 base items (2026-12-08..2026-12-16), then prioritize Wave 3 new cluster pins starting 2026-12-17
 const isWinnerPost = (slug) =>
   slug.includes('under-sink') ||
   slug.includes('cabinet') ||
@@ -555,33 +560,44 @@ const isWinnerPost = (slug) =>
   slug.includes('bathroom') ||
   slug.includes('drawer');
 
-const winnerFirstPosts = [
-  ...postsBySlug.filter((p) => isWinnerPost(p.slug)),
-  ...postsBySlug.filter((p) => !isWinnerPost(p.slug))
+const winnerFirstBase22Posts = [
+  ...base22Posts.filter((p) => isWinnerPost(p.slug)),
+  ...base22Posts.filter((p) => !isWinnerPost(p.slug))
 ];
 
-const v2Queue = [];
-for (const pinNum of [6, 7, 4, 5, 2, 3]) {
-  for (const p of winnerFirstPosts) {
-    if (!p._pinImages?.[pinNum]) continue;
-    if (frozenSet.has(`${p.slug}#${pinNum}`)) continue;
-    const hooks = p.pinHooks || [p.title];
-    const title =
-      pinNum === 6
-        ? `${hooks[1 % hooks.length]} (Measuring Cheat Sheet)`
-        : pinNum === 7
-        ? hooks[0]
-        : hooks[(pinNum - 1) % hooks.length];
-    v2Queue.push({
-      category: p.category,
-      slug: p.slug,
-      pinNum,
-      title: title.slice(0, 100),
-      description: buildPinSeoDesc(p, title, pinNum),
-      imgUrl: `${base}/pins/${p._pinImages[pinNum]}`
-    });
+const buildV2Items = (postList, skipFrozen = true) => {
+  const out = [];
+  for (const pinNum of [6, 7, 4, 5, 2, 3]) {
+    for (const p of postList) {
+      if (!p._pinImages?.[pinNum]) continue;
+      if (skipFrozen && frozenSet.has(`${p.slug}#${pinNum}`)) continue;
+      const hooks = p.pinHooks || [p.title];
+      const title =
+        pinNum === 6
+          ? `${hooks[1 % hooks.length]} (Measuring Cheat Sheet)`
+          : pinNum === 7
+          ? hooks[0]
+          : hooks[(pinNum - 1) % hooks.length];
+      out.push({
+        category: p.category,
+        slug: p.slug,
+        pinNum,
+        title: title.slice(0, 100),
+        description: buildPinSeoDesc(p, title, pinNum),
+        imgUrl: `${base}/pins/${p._pinImages[pinNum]}`
+      });
+    }
   }
-}
+  return out;
+};
+
+const baseV2Queue = buildV2Items(winnerFirstBase22Posts, true);
+const wave3Queue = buildV2Items(wave3Posts, false);
+const v2Queue = [
+  ...baseV2Queue.slice(0, V2_FROZEN_COUNT),
+  ...wave3Queue,
+  ...baseV2Queue.slice(V2_FROZEN_COUNT)
+];
 
 const v2Days = Math.floor((Date.parse(todayStr + 'T00:00:00Z') - Date.parse(DRIP_V2_START + 'T00:00:00Z')) / msPerDay) + 1;
 const v2ReleasedCount = todayStr >= DRIP_V2_START ? Math.max(0, v2Days) * V2_PINS_PER_DAY : 0;

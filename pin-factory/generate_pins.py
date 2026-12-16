@@ -303,6 +303,7 @@ def build_curiosity_hook(post: dict, hook: str, style_name: str, pin_idx: int = 
     if pin_idx == 0 and post.get("slug") in {
         "l-shaped-under-sink-organizer-pipe-guide",
         "deep-kitchen-cabinet-pull-out-organizers-under-30",
+        "standing-desk-cable-management-renter-guide",
     }:
         return hook
     num = str(len(post.get("items", [])))
@@ -448,12 +449,26 @@ def render_size_diagram(post: dict, headline: str, out_path: Path):
         d.text((dl + 205, db + 36), "NO-DRILL C-CLAMP TRAY (EDGE 0.5\"–1.8\")", font=load_font("bold", 19), fill="#A65336")
         d.text((dl + 170, db + 124), "ZERO FLOOR CORDS  ·  65W GaN HUB + CLIPS", font=f_lbl, fill="#2C4A3E")
     else:
-        # Small apartment / Under-$30 3-zone clearance boxes
-        zones = [
-            ("DOOR HOOK FIT", "1.35\"–1.6\" THICK", "Check top gap (coin test)"),
-            ("UNDER-BED CLEARANCE", "6.0\"–7.5\" HIGH", "Measure floor to rail"),
-            ("TIGHT GAP CART", "5.5\"–6.5\" WIDE", "Subtract 0.5\" for baseboard"),
-        ]
+        # Small apartment / Under-$30 3-zone clearance boxes (slug-specific where relevant)
+        slug_str = post.get("slug", "")
+        if "entryway" in slug_str or "shoe" in slug_str:
+            zones = [
+                ("WALKWAY CLEARANCE", "32\"–36\" PATH", "Keep hallway safe & open"),
+                ("SLIM FLIP CABINET", "6.7\"–9.5\" DEEP", "Check 0.6\" baseboard notch"),
+                ("OVER-DOOR HOOK", "1.35\"–1.6\" DOOR", "Test top gap with a coin"),
+            ]
+        elif "no-drill-wall" in slug_str:
+            zones = [
+                ("SMOOTH TILE / GLASS", "15–22 LB MAX", "Acrylic pad · skip grout"),
+                ("PAINTED DRYWALL", "5–8 LB STRIPS", "Use stretch-release tabs"),
+                ("STEEL FRIDGE / DOOR", "12–15 LB MAG", "Zero glue · instant hold"),
+            ]
+        else:
+            zones = [
+                ("DOOR HOOK FIT", "1.35\"–1.6\" THICK", "Check top gap (coin test)"),
+                ("UNDER-BED CLEARANCE", "6.0\"–7.5\" HIGH", "Measure floor to rail"),
+                ("TIGHT GAP CART", "5.5\"–6.5\" WIDE", "Subtract 0.5\" for baseboard"),
+            ]
         zx = 104
         zw = (W - 208 - 36) // 3
         for zt, zm, zn in zones:
@@ -548,6 +563,7 @@ def main():
     lead_split_slugs = {
         "l-shaped-under-sink-organizer-pipe-guide",
         "deep-kitchen-cabinet-pull-out-organizers-under-30",
+        "standing-desk-cable-management-renter-guide",
     }
 
     for post_file in sorted(POSTS_DIR.glob("*.json")):
