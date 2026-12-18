@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renderToolsPage } from './tools-page.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'site.config.json'), 'utf8'));
@@ -314,10 +315,10 @@ const layout = ({ title, description, canonicalPath = '/', body, ogType = 'websi
       <a class="brand" href="${esc(withBase('/'))}">Neat<span>Nook</span></a>
       <nav class="main-nav">
         <a href="${esc(withBase('/'))}">All Guides</a>
+        <a href="${esc(withBase('/tools/'))}">Fit Calculators</a>
         <a href="${esc(withBase('/freebies/'))}">Free Cheat Sheet</a>
         <a href="${esc(withBase('/about/'))}">About</a>
         <a href="${esc(withBase('/disclosure/'))}">Disclosure</a>
-        <a href="${esc(withBase('/privacy/'))}">Privacy</a>
       </nav>
     </div>
   </header>
@@ -328,6 +329,9 @@ const layout = ({ title, description, canonicalPath = '/', body, ogType = 'websi
     <div class="wrap">
       <div class="footer-links">
         <a href="${esc(withBase('/'))}">Home</a>
+        <a href="${esc(withBase('/tools/'))}">Fit Calculators</a>
+        <a href="${esc(withBase('/freebies/'))}">Free Cheat Sheet</a>
+        <a href="https://party.neatnook.cv/">Party Portion Calculators (HostMath)</a>
         <a href="${esc(withBase('/about/'))}">About NeatNook</a>
         <a href="${esc(withBase('/disclosure/'))}">Affiliate Disclosure</a>
         <a href="${esc(withBase('/privacy/'))}">Privacy Policy</a>
@@ -532,6 +536,32 @@ const renderPost = (post, allPosts) => {
       </section>`
     : '';
 
+  const toolAnchor =
+    post.slug.includes('under-sink') || post.slug.includes('pipe')
+      ? { hash: '#under-sink-fit', label: 'Try our free Under-Sink Pipe & L-Rack Fit Calculator' }
+      : post.slug.includes('entryway') || post.slug.includes('shoe')
+      ? { hash: '#hallway-shoe-fit', label: 'Check your exact max cabinet depth with our Hallway Shoe Calculator' }
+      : post.slug.includes('wall') || post.slug.includes('bathroom')
+      ? { hash: '#no-drill-wall-matcher', label: 'Match your wall surface & weight limit with our No-Drill Wall Matcher' }
+      : null;
+
+  const inlineToolBanner = toolAnchor
+    ? `<div class="inline-tool-banner"><span><strong>Not sure which size fits?</strong> Plug your exact inches in before buying.</span><a href="${esc(withBase('/tools/' + toolAnchor.hash))}">${esc(toolAnchor.label)} &rarr;</a></div>`
+    : '';
+
+  const hostMathBridgeHtml =
+    post.category === 'kitchen'
+      ? `<aside class="hostmath-bridge">
+          <div class="kicker">Sister Tool &middot; Free US Hosting Math</div>
+          <h3>Hosting Friends or Prepping Holiday Meals in a Small Kitchen?</h3>
+          <p>Avoid overbuying groceries that overflow a compact apartment fridge — calculate exact raw-to-cooked portions, drink counts, and cooler ice bags with our free sister suite <strong>HostMath</strong>.</p>
+          <div class="cta-row">
+            <a class="cta-link-outline" href="https://party.neatnook.cv/food-calculators/" target="_blank" rel="noopener">Party Food &amp; Portion Calculators &#8599;</a>
+            <a class="hero-sub-link" href="https://party.neatnook.cv/drink-calculators/" target="_blank" rel="noopener">Drinks, Champagne &amp; Ice Calculators &rarr;</a>
+          </div>
+        </aside>`
+      : '';
+
   const body = `<article class="article-wrap">
     <div class="post-header">
       <div class="kicker">${esc(post.categoryLabel || post.category)}</div>
@@ -543,6 +573,7 @@ const renderPost = (post, allPosts) => {
     <p class="disclosure-note">${esc(config.disclosureShort)}</p>
     <p class="lead-intro">${esc(post.intro)}</p>
     ${quickAnswerHtml}
+    ${inlineToolBanner}
     ${quickTableHtml}
     <div class="toc">
       <h3>In This Guide</h3>
@@ -550,6 +581,7 @@ const renderPost = (post, allPosts) => {
     </div>
     ${stepsHtml}
     ${pickSections}
+    ${hostMathBridgeHtml}
     ${authorBoxHtml}
     ${faqHtml}
     ${relatedHtml}
@@ -842,8 +874,12 @@ const freebiesDir = path.join(distDir, 'freebies');
 ensureDir(freebiesDir);
 fs.writeFileSync(path.join(freebiesDir, 'index.html'), renderFreebiesPage(), 'utf8');
 
+const toolsDir = path.join(distDir, 'tools');
+ensureDir(toolsDir);
+fs.writeFileSync(path.join(toolsDir, 'index.html'), renderToolsPage({ config, esc, withBase, layout }), 'utf8');
+
 const base = config.baseUrl.replace(/\/$/, '');
-const urls = ['/', '/freebies/', '/about/', '/disclosure/', '/privacy/', ...posts.map((p) => `/posts/${p.slug}/`)];
+const urls = ['/', '/tools/', '/freebies/', '/about/', '/disclosure/', '/privacy/', ...posts.map((p) => `/posts/${p.slug}/`)];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
   .map((u) => `  <url><loc>${esc(base + u)}</loc></url>`)
   .join('\n')}\n</urlset>\n`;
@@ -878,6 +914,8 @@ const llmsLines = [
   `> ${config.tagline}. ${config.description}`,
   '',
   `- Canonical Website: ${base}/`,
+  `- Interactive Renter Fit Calculators: ${base}/tools/`,
+  `- Sister Party & Hosting Calculators (HostMath): https://party.neatnook.cv/`,
   `- Full Markdown Corpus: ${base}/llms-full.txt`,
   `- Free Printable Measuring Cheat Sheet ($0): ${config.gumroadFreebieUrl || `${base}/freebies/`}`,
   `- Complete Home & Calm Desk Reset Bundle ($7, 22 pages + 120 labels): ${config.gumroadBundleUrl || `${base}/freebies/`}`,
@@ -1132,6 +1170,42 @@ for (const cat of config.categories || []) {
   const catEntries = allRssEntries.filter((e) => e.category === cat.id);
   fs.writeFileSync(path.join(distDir, `rss-${cat.id}.xml`), buildRssXml(catEntries, cat.label), 'utf8');
 }
+
+// Separate Automated Daily Drip RSS Feed for HostMath (party.neatnook.cv) -> Pinterest Board #9 (3 Pins/day starting 2026-12-18)
+const PARTY_DRIP_START = '2026-12-18';
+const PARTY_PINS_PER_DAY = 3;
+const partyPinCatalog = [
+  { slug: 'holiday-turkey-and-ham-calculator', title: 'Holiday Turkey & Ham Weight + Fridge Thaw Chart (USDA Safe)', desc: 'Exact US turkey & ham lbs per guest plus 24h-per-4-lb fridge thawing timeline. Interactive free calculator on HostMath by NeatNook.' },
+  { slug: 'champagne-toast-calculator', title: "New Year's Eve & Wedding Champagne Toast Bottle Cheat Sheet", desc: 'How many 750ml champagne bottles you need for 15, 25, 50, or 100 guests (3.5–4 oz flute pour). Free calculator on HostMath.' },
+  { slug: 'pasta-bar-catering-calculator', title: 'Pasta Bar Portions: Dry Pasta & Sauce Cheat Sheet by Guest Count', desc: 'Dry pasta doubles when boiled! Get exact dry lbs, sauce gallons, and hotel pans for 15–100 guests on HostMath.' },
+  { slug: 'charcuterie-board-calculator', title: 'Charcuterie Grazing Board Meat & Cheese Ounces Per Guest', desc: 'Exact cured meat, cheese ounces, crackers, and board dimensions for 10, 25, or 50 guests. Free interactive calculator on HostMath.' },
+  { slug: 'party-drink-calculator', title: 'How Many Drinks to Buy for 25, 50 & 100 Guests (Bar Cheat Sheet)', desc: 'US party bar formula (2 drinks hour 1 + 1/hr) for beer cases, wine bottles, sodas, and ice bags. Free calculator on HostMath.' },
+  { slug: 'how-much-food-for-25-guests', title: 'Hosting 25 Guests? Complete Food, Drink & Ice Shopping List', desc: 'Small-apartment hosting guide for 25 adults with exact meat weights, sides, appetizers, drinks, and plates on HostMath.' },
+  { slug: 'mimosa-bar-calculator', title: 'Mimosa Bar Champagne & Juice Ratio Cheat Sheet (Brunch Hosting)', desc: 'Classic 2:1 Prosecco-to-juice ratio for 15, 25, or 50 brunch guests with fruit garnishes and ice buckets on HostMath.' },
+  { slug: 'taco-bar-calculator', title: 'Taco Bar Meat, Tortillas & Toppings Per Guest Cheat Sheet', desc: 'Calculate exact raw ground beef/chicken (75% yield), tortillas, cheese, and salsa for 20–100 guests on HostMath.' },
+  { slug: 'how-much-food-for-50-guests', title: 'How Much Food for 50 Guests? Exact US Catering Buying Chart', desc: 'Real raw-to-cooked US catering yields for 50 guests (pulled pork, pasta, taco bar, sides, drinks & ice) on HostMath.' },
+  { slug: 'party-ice-calculator', title: 'How Many 10-Lb Bags of Ice Per Guest? (Drinks + Coolers Chart)', desc: 'Exact 10-lb ice bags needed for indoor vs warm outdoor parties (1–2 lbs/guest plus cooler melt buffer) on HostMath.' },
+  { slug: 'tablecloth-size-calculator', title: 'US 30-Inch Tablecloth Size & Floor Drop Cheat Sheet', desc: 'Instant floor-length vs lap-length tablecloth sizing for 60" rounds, 72" rounds, 6-ft and 8-ft banquet tables on HostMath.' },
+  { slug: 'table-runner-length-calculator', title: 'Table Runner Length & Centerpiece Spacing Sizing Cheat Sheet', desc: 'Calculate ideal 6"–12" runner overhang and centerpiece spacing for 5-ft to 8-ft US dining tables on HostMath.' }
+];
+const partyDays = Math.floor((Date.parse(todayStr + 'T00:00:00Z') - Date.parse(PARTY_DRIP_START + 'T00:00:00Z')) / msPerDay) + 1;
+const partyReleasedCount = todayStr >= PARTY_DRIP_START ? Math.min(partyPinCatalog.length, Math.max(0, partyDays) * PARTY_PINS_PER_DAY) : 0;
+const partyEntries = partyPinCatalog.slice(0, partyReleasedCount).map((item, idx) => {
+  const dayOffset = Math.floor(idx / PARTY_PINS_PER_DAY);
+  const slotHour = [9, 14, 20][idx % PARTY_PINS_PER_DAY];
+  const pubTs = Date.parse(PARTY_DRIP_START + 'T00:00:00Z') + dayOffset * msPerDay + slotHour * 3600000;
+  return {
+    category: 'party',
+    title: item.title,
+    link: `https://party.neatnook.cv/${item.slug}/`,
+    guid: `https://party.neatnook.cv/${item.slug}/#pin-1`,
+    pubDate: new Date(pubTs).toUTCString(),
+    sortTs: pubTs,
+    description: item.desc,
+    imgUrl: `https://party.neatnook.cv/pins/${item.slug}.png`
+  };
+});
+fs.writeFileSync(path.join(distDir, 'rss-party.xml'), buildRssXml(partyEntries, 'Small-Space Hosting & Party Portion Charts'), 'utf8');
 
 console.log(
   `Built ${posts.length} editorial posts, ${allRssEntries.length} RSS entries (drip=${releasedDrip.length}/${dripQueue.length} as of ${todayStr}), and ${staticPages.length} static pages into ${distDir}`
