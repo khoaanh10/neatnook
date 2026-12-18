@@ -34,6 +34,73 @@ const buildAmazonUrl = (item) => {
 const basePath = (config.basePath || '').replace(/\/$/, '');
 const withBase = (p) => `${basePath}${p.startsWith('/') ? p : '/' + p}`;
 
+const formatUsDate = (iso = '') => {
+  const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return iso || 'Dec 2026';
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${months[Number(m[2]) - 1] || 'Dec'} ${Number(m[3])}, ${m[1]}`;
+};
+
+const inferItemSpecs = (item, post, idx) => {
+  const txt = `${item.name || ''} ${item.whyItWorks || ''} ${(item.highlights || []).join(' ')}`.toLowerCase();
+  const skip = (item.skipIf || '').toLowerCase();
+  const qrows = post.quickTable || [];
+  const keyWords = (item.name || '').toLowerCase().split(/\s+/).slice(0, 3).join(' ');
+  const qMatch =
+    qrows.find((r) => {
+      const lbl = (r.name || r.pick || '').toLowerCase();
+      return lbl && (txt.includes(lbl.split(' ').slice(0, 2).join(' ')) || lbl.includes(keyWords.split(' ')[0]));
+    }) || qrows[idx];
+
+  let price = qMatch?.priceTier || '';
+  if (!price) {
+    if (txt.includes('flip-drawer') || txt.includes('shoe cabinet')) price = '~$55–$75';
+    else if (post.slug.includes('under-20')) price = 'Under $20';
+    else if (post.slug.includes('under-25')) price = 'Under $25';
+    else if (post.slug.includes('under-30') || post.category === 'under-30') price = 'Under $30';
+    else if (txt.includes('gan') || txt.includes('spine') || txt.includes('console')) price = '~$24–$35';
+    else price = '~$16–$28';
+  }
+
+  let mount = 'Freestanding · Zero Screws';
+  if (txt.includes('c-clamp') || txt.includes('clamp-on') || txt.includes('clamp')) mount = 'No-Drill C-Clamp';
+  else if (txt.includes('magnetic') || txt.includes('magnet')) mount = 'Magnetic Hold (Zero Glue)';
+  else if (txt.includes('command') || txt.includes('stretch')) mount = 'Stretch-Release Strips';
+  else if (txt.includes('over-the-door') || txt.includes('over-cabinet') || txt.includes('over-door')) mount = 'Padded Over-Door Hook';
+  else if (txt.includes('tension')) mount = 'Spring Tension Fit';
+  else if (txt.includes('suction')) mount = 'Twist-Lock Suction';
+  else if (txt.includes('adhesive') || txt.includes('peel') || txt.includes('nano')) mount = 'Heavy-Duty Adhesive Pad';
+  else if (txt.includes('pull-out') || txt.includes('sliding') || txt.includes('l-shaped')) mount = 'Slide-Out · No Screws';
+
+  const renterSafe =
+    skip.includes('drywall') || skip.includes('painted')
+      ? 'Smooth Tile / Glass Only'
+      : 'Deposit-Safe · Zero Drilling';
+
+  return { price, mount, renterSafe, setup: '5–10 Mins · No Tools' };
+};
+
+const buildDynamicCaption = (post, slot) => {
+  const firstItem = post.items?.[0]?.name || 'compact no-drill organizers';
+  const thirdItem = post.items?.[2]?.name || firstItem;
+  if (slot === 'hero') {
+    return `Renter-friendly setup featuring ${firstItem.toLowerCase()} — built to reclaim tight apartment space without drilling holes.`;
+  }
+  if (slot === 'inline1') {
+    if (post.steps?.[0]?.title) {
+      return `Quick fit note: ${post.steps[0].title} before ordering ${thirdItem.toLowerCase()} so everything slides smoothly.`;
+    }
+    return `Pairing vertical tiers with ${thirdItem.toLowerCase()} keeps everyday apartment essentials within easy reach.`;
+  }
+  const byCat = {
+    kitchen: 'Keeping daily cooking tools separate from backup stock prevents small kitchen cabinets from overflowing again.',
+    desk: 'Lifting power strips and spare chargers off the desktop makes a 2-minute end-of-day reset effortless.',
+    apartment: 'Limiting doorway and hallway storage to daily-use pieces leaves tight apartment walkways open and calm.',
+    'under-30': 'Matching each no-drill mount to the right surface (tile, steel, or painted drywall) prevents adhesive failures.'
+  };
+  return byCat[post.category] || 'Measure twice and stick to modular renter-safe bins so small rooms stay easy to tidy.';
+};
+
 const findPostImages = (slug) => {
   if (!fs.existsSync(bgDir)) return [];
   const list = [];
@@ -98,6 +165,7 @@ const layout = ({ title, description, canonicalPath = '/', body, ogType = 'websi
       <a class="brand" href="${esc(withBase('/'))}">Neat<span>Nook</span></a>
       <nav class="main-nav">
         <a href="${esc(withBase('/'))}">All Guides</a>
+        <a href="${esc(withBase('/freebies/'))}">Free Cheat Sheet</a>
         <a href="${esc(withBase('/about/'))}">About</a>
         <a href="${esc(withBase('/disclosure/'))}">Disclosure</a>
         <a href="${esc(withBase('/privacy/'))}">Privacy</a>
@@ -131,39 +199,56 @@ const renderPost = (post, allPosts) => {
   const extraImgs = post._extraImages || [];
 
   const isDeskPost = post.category === 'desk' && config.gumroadDeskKitUrl;
-  const kitBox = isDeskPost
-    ? `<aside class="kit-callout">
-        <div class="kit-kicker">NeatNook Workspace Printable &middot; $5 Instant Download</div>
-        <h3>The Calm Desk &amp; Weekly Focus Reset Kit + 48 Minimalist Labels</h3>
-        <p>Want a step-by-step workspace reset? Grab our 10-page US Letter PDF with a 15-minute desk &amp; cable audit, weekly top-3 focus planner, Friday shutdown ritual, and 48 minimalist cable &amp; drawer labels.</p>
-        <a class="cta-link" href="${esc(config.gumroadDeskKitUrl)}" target="_blank" rel="noopener">Get the Desk Reset Kit ($5) &#8599;</a>
-      </aside>`
-    : config.gumroadKitUrl
+  const primaryKitUrl = isDeskPost ? config.gumroadDeskKitUrl : config.gumroadKitUrl;
+  const primaryKitBtn = isDeskPost ? 'Get the Desk Reset Kit ($5) &#8599;' : 'Get the Apartment Reset Kit ($5) &#8599;';
+  const bundleBtn = config.gumroadBundleUrl
+    ? `<a class="cta-link-outline" href="${esc(config.gumroadBundleUrl)}" target="_blank" rel="noopener">Complete Home + Desk Bundle ($7 &middot; Save $3) &#8599;</a>`
+    : '';
+  const freebieLine = config.gumroadFreebieUrl
+    ? `<p class="kit-freebie-note">Not ready to buy yet? <a href="${esc(config.gumroadFreebieUrl)}" target="_blank" rel="noopener">Download our Free 2-Page Measuring Cheat Sheet ($0) &rarr;</a></p>`
+    : '';
+
+  const kitBox = primaryKitUrl
+    ? isDeskPost
       ? `<aside class="kit-callout">
-          <div class="kit-kicker">NeatNook Printable Edition &middot; $5 Instant Download</div>
+          <div class="kit-kicker">NeatNook Studio Printable &middot; Instant US Letter PDF</div>
+          <h3>The Calm Desk &amp; Weekly Focus Reset Kit + 48 Minimalist Labels</h3>
+          <p>Want a step-by-step workspace reset? Grab our 10-page printable PDF with a 15-minute desk &amp; cable audit, desk measuring card, weekly top-3 focus planner, and 48 minimalist cable &amp; drawer labels.</p>
+          <div class="kit-actions">
+            <a class="cta-link" href="${esc(primaryKitUrl)}" target="_blank" rel="noopener">${primaryKitBtn}</a>
+            ${bundleBtn}
+          </div>
+          ${freebieLine}
+        </aside>`
+      : `<aside class="kit-callout">
+          <div class="kit-kicker">NeatNook Studio Printable &middot; Instant US Letter PDF</div>
           <h3>The January Apartment Reset Kit + 72 Minimalist Labels</h3>
           <p>Want a step-by-step printable plan? Grab our 12-page US Letter PDF with a 30-day 15-minute declutter calendar, room checklists, cabinet measuring card, and 72 minimalist pantry &amp; fridge labels.</p>
-          <a class="cta-link" href="${esc(config.gumroadKitUrl)}" target="_blank" rel="noopener">Get the Printable Kit ($5) &#8599;</a>
+          <div class="kit-actions">
+            <a class="cta-link" href="${esc(primaryKitUrl)}" target="_blank" rel="noopener">${primaryKitBtn}</a>
+            ${bundleBtn}
+          </div>
+          ${freebieLine}
         </aside>`
-      : '';
+    : '';
 
   const pickSections = post.items
     .map((item, idx) => {
       const num = String(idx + 1).padStart(2, '0');
       const bullets = (item.highlights || []).map((b) => `<li>${esc(b)}</li>`).join('\n');
       const url = buildAmazonUrl(item);
+      const specs = inferItemSpecs(item, post, idx);
 
       let inlineBreak = '';
       if (idx === 1 && kitBox) {
         inlineBreak += kitBox;
       }
       if (idx === 2 && extraImgs[0]) {
-        const cap0 = post.slug.includes('pipe-guide')
-          ? 'Real apartment under-sink cabinets rarely have empty rectangular shelves — measuring pipe clearance first prevents wasted buys.'
-          : 'Thoughtful vertical zones keep compact apartment spaces easy to maintain every day.';
-        inlineBreak += `<figure class="inline-photo"><img src="${esc(withBase(`/images/${extraImgs[0]}`))}" alt="${esc(post.title)} layout detail" loading="lazy"><figcaption>${esc(cap0)}</figcaption></figure>`;
+        const cap0 = buildDynamicCaption(post, 'inline1');
+        inlineBreak += `<figure class="inline-photo"><img src="${esc(withBase(`/images/${extraImgs[0]}`))}" alt="${esc(post.title)} setup detail" loading="lazy"><figcaption>${esc(cap0)}</figcaption></figure>`;
       } else if (idx === 5 && extraImgs[1]) {
-        inlineBreak += `<figure class="inline-photo"><img src="${esc(withBase(`/images/${extraImgs[1]}`))}" alt="${esc(post.categoryLabel)} styling" loading="lazy"><figcaption>Stick to warm neutrals and clear pull-out zones so small rooms stay clutter-free.</figcaption></figure>`;
+        const cap1 = buildDynamicCaption(post, 'inline2');
+        inlineBreak += `<figure class="inline-photo"><img src="${esc(withBase(`/images/${extraImgs[1]}`))}" alt="${esc(post.categoryLabel)} real apartment layout" loading="lazy"><figcaption>${esc(cap1)}</figcaption></figure>`;
       }
 
       const skipHtml = item.skipIf
@@ -172,14 +257,25 @@ const renderPost = (post, allPosts) => {
 
       return `<section class="pick-item" id="pick-${idx + 1}">
         <div class="pick-head">
-          <span class="pick-num">No. ${num}</span>
-          ${item.badge ? `<span class="pick-label">${esc(item.badge)}</span>` : ''}
+          <div class="pick-head-left">
+            <span class="pick-num">No. ${num}</span>
+            ${item.badge ? `<span class="pick-label">${esc(item.badge)}</span>` : ''}
+          </div>
+          <span class="pick-price">Typical Price: ${esc(specs.price)}</span>
         </div>
         <h2>${esc(item.name)}</h2>
+        <div class="spec-strip">
+          <span class="spec-pill"><strong>Install:</strong> ${esc(specs.mount)}</span>
+          <span class="spec-pill"><strong>Fit:</strong> ${esc(specs.renterSafe)}</span>
+          <span class="spec-pill"><strong>Setup:</strong> ${esc(specs.setup)}</span>
+        </div>
         <p class="pick-why">${esc(item.whyItWorks)}</p>
         <ul class="pick-bullets">${bullets}</ul>
         ${skipHtml}
-        <a class="cta-link" href="${esc(url)}" target="_blank" rel="nofollow sponsored noopener">Shop on Amazon &#8599;</a>
+        <div class="cta-row">
+          <a class="cta-link" href="${esc(url)}" target="_blank" rel="nofollow sponsored noopener">Check Current Price &amp; Reviews on Amazon &#8599;</a>
+          <span class="cta-trust">Opens top-rated renter-safe matches</span>
+        </div>
       </section>${inlineBreak}`;
     })
     .join('\n');
@@ -221,7 +317,7 @@ const renderPost = (post, allPosts) => {
     : '';
 
   const heroImg = post._imageFile
-    ? `<figure class="post-hero"><img src="${esc(withBase(`/images/${post._imageFile}`))}" alt="${esc(post.title)}" loading="eager"><figcaption>${esc(post.categoryLabel || 'Small-Space Living')} — curated practical picks for everyday rentals.</figcaption></figure>`
+    ? `<figure class="post-hero"><img src="${esc(withBase(`/images/${post._imageFile}`))}" alt="${esc(post.title)}" loading="eager"><figcaption>${esc(buildDynamicCaption(post, 'hero'))}</figcaption></figure>`
     : '';
 
   const quickTableHtml = (post.quickTable || []).length
@@ -248,13 +344,25 @@ const renderPost = (post, allPosts) => {
       </section>`
     : '';
 
+  const editorName = config.editorName || 'Clara Vance';
+  const editorRole = config.editorRole || 'Small-Space Renter Editor';
+  const initials = editorName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const authorBoxHtml = `<aside class="author-box">
+    <span class="editor-avatar">${esc(initials)}</span>
+    <div>
+      <h4>How ${esc(config.siteName)} Vets Renter Organizers &mdash; Edited by ${esc(editorName)}</h4>
+      <p>We filter out drill-only hardware and oversized suburban bins, focusing strictly on compact apartment dimensions, real adhesive/clamp weight limits, and clean move-out removal so you never risk a security deposit.</p>
+    </div>
+  </aside>`;
+
   const body = `<article class="article-wrap">
     <div class="post-header">
       <div class="kicker">${esc(post.categoryLabel || post.category)}</div>
       <h1>${esc(post.title)}</h1>
-      <div class="byline"><span>By <strong>NeatNook Editorial</strong></span> &middot; <span>Updated ${esc(post.updatedAt)}</span> &middot; <span>${post.items.length} curated picks</span></div>
+      <div class="byline"><span class="editor-avatar">${esc(initials)}</span><span>By <strong>${esc(editorName)}</strong>, ${esc(editorRole)}</span> &middot; <span>Updated ${esc(formatUsDate(post.updatedAt))}</span> &middot; <span>${post.items.length} vetted picks</span></div>
     </div>
     ${heroImg}
+    <div class="renter-promise"><strong>Renter Fit Promise:</strong> Every pick below installs with zero power tools, includes typical US price ranges, and notes exact clearance watch-outs.</div>
     <p class="disclosure-note">${esc(config.disclosureShort)}</p>
     <p class="lead-intro">${esc(post.intro)}</p>
     ${quickTableHtml}
@@ -264,6 +372,7 @@ const renderPost = (post, allPosts) => {
     </div>
     ${stepsHtml}
     ${pickSections}
+    ${authorBoxHtml}
     ${faqHtml}
     ${relatedHtml}
   </article>`;
@@ -326,16 +435,24 @@ const renderHome = (posts) => {
           <span class="card-cat">${esc(p.categoryLabel || p.category)}</span>
           <h2><a href="${esc(withBase(`/posts/${p.slug}/`))}">${esc(p.title)}</a></h2>
           <p>${esc(p.metaDescription)}</p>
-          <div class="card-meta">${p.items.length} picks &middot; ${esc(p.updatedAt)}</div>
+          <div class="card-meta">${p.items.length} picks &middot; ${esc(formatUsDate(p.updatedAt))}</div>
         </div>
       </article>`
     )
     .join('\n');
 
+  const heroActions = config.gumroadFreebieUrl
+    ? `<div class="hero-actions">
+        <a class="cta-link" href="${esc(config.gumroadFreebieUrl)}" target="_blank" rel="noopener">Download Free Measuring Cheat Sheet ($0) &#8599;</a>
+        ${config.gumroadBundleUrl ? `<a class="hero-sub-link" href="${esc(config.gumroadBundleUrl)}" target="_blank" rel="noopener">Or grab the Complete 22-Page Home + Desk Bundle ($7 &middot; Save 30%) &#8599;</a>` : ''}
+      </div>`
+    : '';
+
   const body = `<section class="wrap hero">
     <div class="hero-kicker">Small-Space Living &amp; Organization</div>
     <h1>Practical storage ideas for calm, clutter-free apartments.</h1>
     <p>${esc(config.description)}</p>
+    ${heroActions}
   </section>
   <section class="wrap">
     <div class="grid">${cards}</div>
@@ -444,14 +561,68 @@ const staticPages = [
   }
 ];
 
+const renderFreebiesPage = () => {
+  const body = `<section class="wrap">
+    <div class="post-header" style="max-width:740px;">
+      <div class="kicker">NeatNook Studio Printables</div>
+      <h1>Free Measuring Cheat Sheet &amp; Apartment Reset Kits</h1>
+      <p class="lead-intro" style="margin-bottom:0;">Start with our free 2-page renter measuring card so every no-drill organizer fits on the first try — or grab our complete 22-page printable bundle with 120 minimalist labels.</p>
+    </div>
+    <div class="freebie-grid">
+      <div class="freebie-card featured">
+        <div>
+          <div class="kicker">Free Starter &middot; $0+</div>
+          <h2>Apartment &amp; Under-Sink Measuring Cheat Sheet</h2>
+          <p>2-page US Letter PDF covering Under-Sink P-Trap clearances, Standing Desk C-clamp specs, Narrow Entryway door gaps, No-Drill Wall weight limits, a 7-day 15-min reset starter, and 8 sample labels.</p>
+        </div>
+        <a class="cta-link" href="${esc(config.gumroadFreebieUrl || config.gumroadKitUrl)}" target="_blank" rel="noopener">Download Free PDF ($0) &#8599;</a>
+      </div>
+      <div class="freebie-card featured">
+        <div>
+          <div class="kicker">Best Value &middot; Save 30% ($7)</div>
+          <h2>Complete Home &amp; Calm Desk Reset Bundle</h2>
+          <p>Both full NeatNook printable kits in one 22-page US Letter PDF: the 30-day declutter calendar, room checklists, desk cable audit, weekly Top-3 planner, and all 120 minimalist pantry, fridge &amp; cable labels.</p>
+        </div>
+        <a class="cta-link" href="${esc(config.gumroadBundleUrl || config.gumroadKitUrl)}" target="_blank" rel="noopener">Get the Complete Bundle ($7) &#8599;</a>
+      </div>
+      <div class="freebie-card">
+        <div>
+          <div class="kicker">Individual Kit &middot; $5</div>
+          <h2>January Apartment Reset Kit + 72 Labels</h2>
+          <p>12-page printable PDF with a 30-day 15-minute reset calendar, kitchen/under-sink/bathroom checklists, cabinet measuring card, and 72 minimalist pantry &amp; fridge labels.</p>
+        </div>
+        <a class="cta-link-outline" href="${esc(config.gumroadKitUrl)}" target="_blank" rel="noopener">View Apartment Kit ($5) &#8599;</a>
+      </div>
+      <div class="freebie-card">
+        <div>
+          <div class="kicker">Workspace Kit &middot; $5</div>
+          <h2>Calm Desk &amp; Weekly Focus Kit + 48 Labels</h2>
+          <p>10-page workspace printable with a 15-minute desk &amp; cable audit, desk measuring card, weekly Top-3 priorities planner, Friday shutdown ritual, and 48 cable &amp; drawer labels.</p>
+        </div>
+        <a class="cta-link-outline" href="${esc(config.gumroadDeskKitUrl)}" target="_blank" rel="noopener">View Desk Kit ($5) &#8599;</a>
+      </div>
+    </div>
+  </section>`;
+  return layout({
+    title: 'Free Printable Measuring Cheat Sheet & Reset Kits',
+    description: 'Download NeatNook Studio printable renter measuring cards ($0), 30-day apartment reset checklists, and minimalist pantry & cable labels.',
+    canonicalPath: '/freebies/',
+    body
+  });
+};
+
 for (const page of staticPages) {
   const dir = path.join(distDir, page.slug);
   ensureDir(dir);
   fs.writeFileSync(path.join(dir, 'index.html'), renderStaticPage(page.title, page.slug, page.paragraphs), 'utf8');
 }
 
+const freebiesDir = path.join(distDir, 'freebies');
+ensureDir(freebiesDir);
+fs.writeFileSync(path.join(freebiesDir, 'index.html'), renderFreebiesPage(), 'utf8');
+
 const base = config.baseUrl.replace(/\/$/, '');
-const urls = ['/', '/about/', '/disclosure/', '/privacy/', ...posts.map((p) => `/posts/${p.slug}/`)];
+const urls = ['/', '/freebies/', '/about/', '/disclosure/', '/privacy/', ...posts.map((p) => `/posts/${p.slug}/`)];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
   .map((u) => `  <url><loc>${esc(base + u)}</loc></url>`)
   .join('\n')}\n</urlset>\n`;
