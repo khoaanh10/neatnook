@@ -15,10 +15,30 @@
     "Damage-Free Wall Storage Finds Under $30"
   ],
   "quickTable": [
-    { "pick": "Acrylic Floating Wall Shelves (2-Pack)", "bestFor": "Entryway, bed & bathroom walls", "fits": "15 in wide", "priceTier": "Under $20" },
-    { "pick": "Magnetic Fridge Spice & Paper Towel Rack", "bestFor": "Tiny kitchen sides", "fits": "Any steel fridge", "priceTier": "Under $25" },
-    { "pick": "Over-the-Door 6-Tier Pantry Basket Rack", "bestFor": "Closet & pantry doors", "fits": "Standard 1.5 in doors", "priceTier": "Under $30" },
-    { "pick": "Adhesive Pegboard Kit (No-Drill)", "bestFor": "Desk & craft walls", "fits": "Modular 11x11 panels", "priceTier": "Under $25" }
+    {
+      "pick": "Acrylic Floating Wall Shelves (2-Pack)",
+      "bestFor": "Entryway, bed & bathroom walls",
+      "fits": "15 in wide",
+      "priceTier": "Under $20"
+    },
+    {
+      "pick": "Magnetic Fridge Spice & Paper Towel Rack",
+      "bestFor": "Tiny kitchen sides",
+      "fits": "Any steel fridge",
+      "priceTier": "Under $25"
+    },
+    {
+      "pick": "Over-the-Door 6-Tier Pantry Basket Rack",
+      "bestFor": "Closet & pantry doors",
+      "fits": "Standard 1.5 in doors",
+      "priceTier": "Under $30"
+    },
+    {
+      "pick": "Adhesive Pegboard Kit (No-Drill)",
+      "bestFor": "Desk & craft walls",
+      "fits": "Modular 11x11 panels",
+      "priceTier": "Under $25"
+    }
   ],
   "items": [
     {
@@ -31,7 +51,8 @@
         "Holds up to 8 lbs on smooth painted walls or tile"
       ],
       "skipIf": "You plan to store heavy hardcover books — stick to lightweight daily essentials on adhesive mounts.",
-      "amazonSearchQuery": "adhesive clear acrylic floating shelves no drill renter friendly"
+      "amazonSearchQuery": "adhesive clear acrylic floating shelves no drill renter friendly",
+      "image": "items/acrylic-floating-wall-shelves.jpg"
     },
     {
       "name": "Heavy-Duty Magnetic Fridge Side Organizer Rack",
@@ -42,7 +63,8 @@
         "Includes wooden dowel for paper towels + 4 utility hooks",
         "Moves with you in two seconds when your lease ends"
       ],
-      "amazonSearchQuery": "magnetic spice rack for side of refrigerator with paper towel holder"
+      "amazonSearchQuery": "magnetic spice rack for side of refrigerator with paper towel holder",
+      "image": "items/magnetic-fridge-spice-rack.jpg"
     },
     {
       "name": "Over-the-Door 6-Tier Mesh Pantry & Closet Organizer",
@@ -75,7 +97,8 @@
         "Slim 4-inch depth fits tight apartment hallways",
         "Stops keys and mail from piling onto kitchen counters"
       ],
-      "amazonSearchQuery": "no drill entryway key and mail wall organizer adhesive"
+      "amazonSearchQuery": "no drill entryway key and mail wall organizer adhesive",
+      "image": "items/command-entryway-key-ledge.jpg"
     },
     {
       "name": "Adhesive Stainless Steel Shower & Sink Caddy Set (3-Pack)",
@@ -86,7 +109,8 @@
         "Includes dedicated toothbrush holder and razor hooks",
         "Removes cleanly with a hair dryer when moving out"
       ],
-      "amazonSearchQuery": "adhesive shower caddy no drill stainless steel 3 pack"
+      "amazonSearchQuery": "adhesive shower caddy no drill stainless steel 3 pack",
+      "image": "items/adhesive-shower-caddy-tile.jpg"
     },
     {
       "name": "Over-Cabinet-Door Towel Bar & Cutting Board Rack",

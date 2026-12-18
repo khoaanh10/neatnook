@@ -30,10 +30,30 @@
     }
   ],
   "quickTable": [
-    { "pick": "C-Clamp Steel Mesh Under-Desk Tray", "bestFor": "Surge strip + 2 laptop bricks", "fits": "0.4–2.0 in desk edge", "priceTier": "Under $30" },
-    { "pick": "Weighted Magnetic Cable Spine", "bestFor": "Sit-stand vertical cord drop", "fits": "Flexes 28–50 in H", "priceTier": "Under $35" },
-    { "pick": "Clamp-On 65W GaN Desktop Strip", "bestFor": "Replacing bulky power bricks", "fits": "Edge up to 1.8 in", "priceTier": "Under $35" },
-    { "pick": "Adhesive J-Channel Rear Raceway", "bestFor": "Hiding monitor & webcam slack", "fits": "16 in x 2 strips", "priceTier": "Under $20" }
+    {
+      "pick": "C-Clamp Steel Mesh Under-Desk Tray",
+      "bestFor": "Surge strip + 2 laptop bricks",
+      "fits": "0.4–2.0 in desk edge",
+      "priceTier": "Under $30"
+    },
+    {
+      "pick": "Weighted Magnetic Cable Spine",
+      "bestFor": "Sit-stand vertical cord drop",
+      "fits": "Flexes 28–50 in H",
+      "priceTier": "Under $35"
+    },
+    {
+      "pick": "Clamp-On 65W GaN Desktop Strip",
+      "bestFor": "Replacing bulky power bricks",
+      "fits": "Edge up to 1.8 in",
+      "priceTier": "Under $35"
+    },
+    {
+      "pick": "Adhesive J-Channel Rear Raceway",
+      "bestFor": "Hiding monitor & webcam slack",
+      "fits": "16 in x 2 strips",
+      "priceTier": "Under $20"
+    }
   ],
   "items": [
     {
@@ -68,7 +88,8 @@
         "Includes 3 AC outlets for monitor and desk lamp without crawling under",
         "No-drill thumbscrew clamp removes cleanly when you move apartments"
       ],
-      "amazonSearchQuery": "desk clamp power strip 65W USB C GaN surge protector"
+      "amazonSearchQuery": "desk clamp power strip 65W USB C GaN surge protector",
+      "image": "items/clamp-gan-desktop-power-strip.jpg"
     },
     {
       "name": "Self-Adhesive J-Channel Desk Edge Cable Raceway (2-Pack)",
@@ -80,7 +101,8 @@
         "Keeps loose loops hidden even when your desk faces the center of a room"
       ],
       "skipIf": "You have a thin paper-laminate desk that peels easily — wipe with alcohol before sticking and warm gently with a hairdryer before removing.",
-      "amazonSearchQuery": "J channel under desk cable raceway self adhesive 2 pack"
+      "amazonSearchQuery": "J channel under desk cable raceway self adhesive 2 pack",
+      "image": "items/j-channel-under-desk-raceway.jpg"
     },
     {
       "name": "Under-Desk Rotary C-Clamp Headphone & Brick Hook",

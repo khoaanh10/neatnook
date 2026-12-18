@@ -80,6 +80,154 @@ const inferItemSpecs = (item, post, idx) => {
   return { price, mount, renterSafe, setup: '5–10 Mins · No Tools' };
 };
 
+const buildContraptionSvg = (item, post, specs) => {
+  const txt = `${item.name || ''} ${item.whyItWorks || ''} ${post.slug || ''}`.toLowerCase();
+  const s = (inner) => `<svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+
+  // 1. L-shaped under-sink / pipe rack
+  if (txt.includes('l-shaped') || txt.includes('around-pipe') || (txt.includes('under-sink') && txt.includes('rack'))) {
+    return s(`
+      <rect x="14" y="14" width="192" height="118" rx="6" fill="#fff" stroke="#2C4A3E" stroke-width="2"/>
+      <rect x="98" y="14" width="24" height="54" fill="#E6E1D8" stroke="#6E685F" stroke-width="1.5"/>
+      <rect x="88" y="56" width="44" height="22" rx="9" fill="#E6E1D8" stroke="#6E685F" stroke-width="1.5"/>
+      <rect x="24" y="34" width="60" height="88" rx="5" fill="#EFE6DC" stroke="#A65336" stroke-width="2"/>
+      <line x1="24" y1="74" x2="84" y2="74" stroke="#A65336" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <rect x="136" y="72" width="60" height="50" rx="5" fill="#E3ECE8" stroke="#2C4A3E" stroke-width="2"/>
+      <text x="54" y="59" text-anchor="middle" font-size="9" font-weight="700" fill="#A65336">L-RACK</text>
+      <text x="110" y="95" text-anchor="middle" font-size="8" font-weight="700" fill="#6E685F">P-TRAP</text>
+      <text x="166" y="101" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2C4A3E">SLIDE</text>
+    `);
+  }
+  // 2. Under-desk C-clamp tray / hook / drawer
+  if (txt.includes('c-clamp') || txt.includes('clamp-on') || (txt.includes('clamp') && txt.includes('desk'))) {
+    return s(`
+      <rect x="16" y="26" width="188" height="16" rx="3" fill="#D8C7B2" stroke="#1A1917" stroke-width="2"/>
+      <path d="M56 26 V54 H66 V42" fill="none" stroke="#A65336" stroke-width="3"/>
+      <path d="M164 26 V54 H154 V42" fill="none" stroke="#A65336" stroke-width="3"/>
+      <rect x="52" y="54" width="116" height="44" rx="5" fill="#EFE6DC" stroke="#2C4A3E" stroke-width="2"/>
+      <line x1="62" y1="68" x2="158" y2="68" stroke="#C8BEB0" stroke-width="1.5"/>
+      <line x1="62" y1="82" x2="158" y2="82" stroke="#C8BEB0" stroke-width="1.5"/>
+      <text x="110" y="18" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1A1917">0.5&quot;–2.0&quot; DESK EDGE</text>
+      <text x="110" y="118" text-anchor="middle" font-size="9" font-weight="700" fill="#2C4A3E">NO-DRILL C-CLAMP</text>
+    `);
+  }
+  // 3. Standing desk cable spine / zip sleeve
+  if (txt.includes('spine') || txt.includes('vertebrae') || txt.includes('sleeve')) {
+    return s(`
+      <rect x="20" y="18" width="180" height="12" rx="3" fill="#D8C7B2" stroke="#1A1917" stroke-width="2"/>
+      <g fill="#2C4A3E">
+        <rect x="102" y="34" width="16" height="9" rx="2"/><rect x="102" y="46" width="16" height="9" rx="2"/>
+        <rect x="102" y="58" width="16" height="9" rx="2"/><rect x="100" y="70" width="16" height="9" rx="2"/>
+        <rect x="96" y="82" width="16" height="9" rx="2"/><rect x="88" y="94" width="16" height="9" rx="2"/>
+      </g>
+      <rect x="72" y="106" width="44" height="10" rx="3" fill="#A65336"/>
+      <line x1="16" y1="116" x2="204" y2="116" stroke="#6E685F" stroke-width="1.5"/>
+      <text x="110" y="136" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2C4A3E">FLEXES 28&quot;–50&quot; SIT-STAND</text>
+    `);
+  }
+  // 4. Slim flip-drawer shoe cabinet / bench
+  if (txt.includes('flip-drawer') || txt.includes('shoe cabinet') || txt.includes('shoe bench') || txt.includes('shoe tower')) {
+    return s(`
+      <line x1="36" y1="14" x2="36" y2="124" stroke="#6E685F" stroke-width="2"/>
+      <rect x="44" y="24" width="54" height="100" rx="4" fill="#fff" stroke="#2C4A3E" stroke-width="2"/>
+      <polygon points="98,32 132,48 122,78 98,74" fill="#EFE6DC" stroke="#A65336" stroke-width="2"/>
+      <rect x="52" y="84" width="38" height="32" rx="3" fill="#F5F0E7" stroke="#2C4A3E" stroke-width="1.5"/>
+      <line x1="44" y1="136" x2="98" y2="136" stroke="#A65336" stroke-width="2"/>
+      <text x="71" y="146" text-anchor="middle" font-size="8.5" font-weight="700" fill="#A65336">6.7&quot;–9.5&quot; SLIM</text>
+      <text x="166" y="66" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2C4A3E">TILT DRAWER</text>
+    `);
+  }
+  // 5. Over-the-door / over-cabinet rack
+  if (txt.includes('over-the-door') || txt.includes('over-cabinet') || txt.includes('over-the-pantry') || txt.includes('over-door')) {
+    return s(`
+      <rect x="46" y="24" width="22" height="104" rx="2" fill="#E6E1D8" stroke="#6E685F" stroke-width="2"/>
+      <path d="M44 40 V20 H74 V116" fill="none" stroke="#2C4A3E" stroke-width="3"/>
+      <rect x="74" y="38" width="96" height="22" rx="4" fill="#EFE6DC" stroke="#A65336" stroke-width="2"/>
+      <rect x="74" y="68" width="96" height="22" rx="4" fill="#E3ECE8" stroke="#2C4A3E" stroke-width="2"/>
+      <rect x="74" y="98" width="96" height="22" rx="4" fill="#EFE6DC" stroke="#A65336" stroke-width="2"/>
+      <text x="110" y="142" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2C4A3E">PADDED OVER-DOOR FIT</text>
+    `);
+  }
+  // 6. Magnetic fridge / steel door rack
+  if (txt.includes('magnetic') || txt.includes('magnet')) {
+    return s(`
+      <rect x="24" y="16" width="50" height="108" rx="4" fill="#E6E1D8" stroke="#6E685F" stroke-width="2"/>
+      <rect x="74" y="28" width="8" height="84" rx="2" fill="#A65336"/>
+      <rect x="82" y="32" width="104" height="30" rx="5" fill="#fff" stroke="#2C4A3E" stroke-width="2"/>
+      <rect x="92" y="20" width="16" height="20" rx="2" fill="#EFE6DC" stroke="#A65336" stroke-width="1.5"/>
+      <rect x="114" y="20" width="16" height="20" rx="2" fill="#EFE6DC" stroke="#A65336" stroke-width="1.5"/>
+      <rect x="82" y="74" width="92" height="28" rx="14" fill="#FAF7F2" stroke="#2C4A3E" stroke-width="2"/>
+      <text x="110" y="140" text-anchor="middle" font-size="8.5" font-weight="700" fill="#A65336">INDUSTRIAL MAGNET · 0 GLUE</text>
+    `);
+  }
+  // 7. Tension pole / rod
+  if (txt.includes('tension')) {
+    return s(`
+      <line x1="20" y1="16" x2="200" y2="16" stroke="#6E685F" stroke-width="2"/>
+      <line x1="20" y1="124" x2="200" y2="124" stroke="#6E685F" stroke-width="2"/>
+      <line x1="110" y1="16" x2="110" y2="124" stroke="#2C4A3E" stroke-width="4"/>
+      <rect x="70" y="38" width="80" height="18" rx="4" fill="#EFE6DC" stroke="#A65336" stroke-width="2"/>
+      <rect x="70" y="70" width="80" height="18" rx="4" fill="#E3ECE8" stroke="#2C4A3E" stroke-width="2"/>
+      <text x="110" y="142" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2C4A3E">SPRING TENSION · 0 SCREWS</text>
+    `);
+  }
+  // 8. Adhesive wall caddy / floating shelf / pegboard / broom gripper
+  if (txt.includes('shower caddy') || txt.includes('floating') || txt.includes('ledge') || txt.includes('pegboard') || txt.includes('broom') || txt.includes('suction') || txt.includes('paper towel')) {
+    return s(`
+      <rect x="22" y="16" width="176" height="106" rx="6" fill="#fff" stroke="#D8CFC2" stroke-width="1.5"/>
+      <line x1="22" y1="52" x2="198" y2="52" stroke="#EEE8DE" stroke-width="1.5"/>
+      <line x1="22" y1="88" x2="198" y2="88" stroke="#EEE8DE" stroke-width="1.5"/>
+      <rect x="44" y="36" width="132" height="24" rx="4" fill="#E3ECE8" stroke="#2C4A3E" stroke-width="1.5" stroke-dasharray="4 2"/>
+      <rect x="38" y="64" width="144" height="36" rx="6" fill="#EFE6DC" stroke="#A65336" stroke-width="2"/>
+      <text x="110" y="52" text-anchor="middle" font-size="8" font-weight="700" fill="#2C4A3E">NO-DRILL MOUNT PAD</text>
+      <text x="110" y="140" text-anchor="middle" font-size="8.5" font-weight="700" fill="#A65336">CURE 24H · DAMAGE-FREE</text>
+    `);
+  }
+  // 9. Kitchen / desk drawer dividers & trays
+  if (txt.includes('cutlery') || txt.includes('silverware') || txt.includes('drawer') || txt.includes('interlocking') || txt.includes('ziplock') || txt.includes('liner')) {
+    return s(`
+      <rect x="20" y="18" width="180" height="102" rx="6" fill="#fff" stroke="#2C4A3E" stroke-width="2"/>
+      <rect x="28" y="26" width="44" height="86" rx="4" fill="#EFE6DC" stroke="#A65336" stroke-width="1.5"/>
+      <rect x="78" y="26" width="38" height="86" rx="4" fill="#E3ECE8" stroke="#2C4A3E" stroke-width="1.5"/>
+      <rect x="122" y="26" width="38" height="50" rx="4" fill="#EFE6DC" stroke="#A65336" stroke-width="1.5"/>
+      <rect x="122" y="82" width="70" height="30" rx="4" fill="#F5F0E7" stroke="#2C4A3E" stroke-width="1.5"/>
+      <rect x="166" y="26" width="26" height="50" rx="4" fill="#E3ECE8" stroke="#2C4A3E" stroke-width="1.5"/>
+      <text x="110" y="138" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2C4A3E">CUSTOM DRAWER GRID FIT</text>
+    `);
+  }
+  // 10. Lazy Susan turntable / 3-tier spice riser / can dispenser
+  if (txt.includes('lazy susan') || txt.includes('turntable') || txt.includes('riser') || txt.includes('3-tier') || txt.includes('can dispenser')) {
+    return s(`
+      <ellipse cx="110" cy="84" rx="74" ry="34" fill="#E3ECE8" stroke="#2C4A3E" stroke-width="2"/>
+      <ellipse cx="110" cy="76" rx="56" ry="22" fill="#fff" stroke="#A65336" stroke-width="2"/>
+      <rect x="80" y="34" width="16" height="38" rx="3" fill="#EFE6DC" stroke="#2C4A3E" stroke-width="1.5"/>
+      <rect x="104" y="26" width="16" height="46" rx="3" fill="#EFE6DC" stroke="#A65336" stroke-width="1.5"/>
+      <rect x="128" y="40" width="16" height="32" rx="3" fill="#EFE6DC" stroke="#2C4A3E" stroke-width="1.5"/>
+      <text x="110" y="138" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2C4A3E">360° / TIERED VISIBILITY</text>
+    `);
+  }
+  // 11. Power strip / GaN / J-channel / cable clips / flat-plug cord
+  if (txt.includes('power strip') || txt.includes('gan') || txt.includes('raceway') || txt.includes('j-channel') || txt.includes('cable') || txt.includes('cord')) {
+    return s(`
+      <rect x="26" y="38" width="168" height="44" rx="8" fill="#fff" stroke="#2C4A3E" stroke-width="2"/>
+      <rect x="42" y="50" width="24" height="20" rx="3" fill="#E3ECE8" stroke="#2C4A3E" stroke-width="1.5"/>
+      <rect x="76" y="50" width="24" height="20" rx="3" fill="#E3ECE8" stroke="#2C4A3E" stroke-width="1.5"/>
+      <rect x="114" y="52" width="18" height="16" rx="4" fill="#EFE6DC" stroke="#A65336" stroke-width="1.5"/>
+      <rect x="142" y="52" width="36" height="16" rx="8" fill="#A65336"/>
+      <path d="M54 82 C54 106, 160 106, 160 82" fill="none" stroke="#2C4A3E" stroke-width="2.5" stroke-dasharray="5 3"/>
+      <text x="110" y="134" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2C4A3E">ZERO TANGLED CORDS</text>
+    `);
+  }
+  // 12. Default: Crystal-clear stackable pull-out bin / basket / canister
+  return s(`
+    <rect x="34" y="24" width="152" height="42" rx="6" fill="#fff" stroke="#2C4A3E" stroke-width="2"/>
+    <rect x="90" y="38" width="40" height="10" rx="5" fill="#A65336"/>
+    <rect x="34" y="72" width="152" height="46" rx="6" fill="#E3ECE8" stroke="#2C4A3E" stroke-width="2"/>
+    <rect x="90" y="88" width="40" height="10" rx="5" fill="#2C4A3E"/>
+    <text x="110" y="138" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2C4A3E">STACKABLE PULL-OUT ZONE</text>
+  `);
+};
+
 const buildDynamicCaption = (post, slot) => {
   const firstItem = post.items?.[0]?.name || 'compact no-drill organizers';
   const thirdItem = post.items?.[2]?.name || firstItem;
@@ -255,6 +403,11 @@ const renderPost = (post, allPosts) => {
         ? `<p class="pick-skip"><strong>Skip if:</strong> ${esc(item.skipIf)}</p>`
         : '';
 
+      const hasItemPhoto = item.image && fs.existsSync(path.join(bgDir, item.image));
+      const visualHtml = hasItemPhoto
+        ? `<a class="pick-visual pick-photo" href="${esc(url)}" target="_blank" rel="nofollow sponsored noopener"><img src="${esc(withBase(`/images/${item.image}`))}" alt="${esc(item.name)}" loading="lazy"><span class="pick-visual-tag">Renter Setup Preview</span></a>`
+        : `<a class="pick-visual pick-schematic" href="${esc(url)}" target="_blank" rel="nofollow sponsored noopener"><div class="pick-schematic-wrap">${buildContraptionSvg(item, post, specs)}</div><span class="pick-visual-tag">Fit &amp; Mount Blueprint</span></a>`;
+
       return `<section class="pick-item" id="pick-${idx + 1}">
         <div class="pick-head">
           <div class="pick-head-left">
@@ -269,12 +422,17 @@ const renderPost = (post, allPosts) => {
           <span class="spec-pill"><strong>Fit:</strong> ${esc(specs.renterSafe)}</span>
           <span class="spec-pill"><strong>Setup:</strong> ${esc(specs.setup)}</span>
         </div>
-        <p class="pick-why">${esc(item.whyItWorks)}</p>
-        <ul class="pick-bullets">${bullets}</ul>
-        ${skipHtml}
-        <div class="cta-row">
-          <a class="cta-link" href="${esc(url)}" target="_blank" rel="nofollow sponsored noopener">Check Current Price &amp; Reviews on Amazon &#8599;</a>
-          <span class="cta-trust">Opens top-rated renter-safe matches</span>
+        <div class="pick-body-grid">
+          ${visualHtml}
+          <div class="pick-details">
+            <p class="pick-why">${esc(item.whyItWorks)}</p>
+            <ul class="pick-bullets">${bullets}</ul>
+            ${skipHtml}
+            <div class="cta-row">
+              <a class="cta-link" href="${esc(url)}" target="_blank" rel="nofollow sponsored noopener">Check Current Price &amp; Reviews on Amazon &#8599;</a>
+              <span class="cta-trust">Opens top-rated renter-safe matches</span>
+            </div>
+          </div>
         </div>
       </section>${inlineBreak}`;
     })
@@ -482,6 +640,16 @@ ensureDir(distPinDir);
 fs.copyFileSync(path.join(__dirname, 'styles.css'), path.join(distDir, 'styles.css'));
 if (fs.existsSync(path.join(__dirname, 'favicon.svg'))) {
   fs.copyFileSync(path.join(__dirname, 'favicon.svg'), path.join(distDir, 'favicon.svg'));
+}
+const itemsBgDir = path.join(bgDir, 'items');
+if (fs.existsSync(itemsBgDir)) {
+  const distItemsImgDir = path.join(distImgDir, 'items');
+  ensureDir(distItemsImgDir);
+  for (const f of fs.readdirSync(itemsBgDir)) {
+    if (/\.(jpg|jpeg|png|webp)$/i.test(f)) {
+      fs.copyFileSync(path.join(itemsBgDir, f), path.join(distItemsImgDir, f));
+    }
+  }
 }
 
 const posts = fs.existsSync(postsDir)

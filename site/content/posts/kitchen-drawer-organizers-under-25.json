@@ -15,10 +15,30 @@
     "7 Expandable Kitchen Drawer Dividers Worth Buying"
   ],
   "quickTable": [
-    { "pick": "Expandable Bamboo Cutlery Tray", "bestFor": "Standard utensils & knives", "fits": "12–20 in wide", "priceTier": "Under $25" },
-    { "pick": "Compact Stacked Silverware Tray", "bestFor": "Ultra-narrow 8-inch drawers", "fits": "4.5 x 15.5 in", "priceTier": "Under $15" },
-    { "pick": "Spring-Loaded Bamboo Dividers", "bestFor": "Deep utensil & towel drawers", "fits": "17–22 in deep", "priceTier": "Under $25" },
-    { "pick": "16-Piece Interlocking Clear Bins", "bestFor": "Kitchen junk drawers", "fits": "Custom modular", "priceTier": "Under $20" }
+    {
+      "pick": "Expandable Bamboo Cutlery Tray",
+      "bestFor": "Standard utensils & knives",
+      "fits": "12–20 in wide",
+      "priceTier": "Under $25"
+    },
+    {
+      "pick": "Compact Stacked Silverware Tray",
+      "bestFor": "Ultra-narrow 8-inch drawers",
+      "fits": "4.5 x 15.5 in",
+      "priceTier": "Under $15"
+    },
+    {
+      "pick": "Spring-Loaded Bamboo Dividers",
+      "bestFor": "Deep utensil & towel drawers",
+      "fits": "17–22 in deep",
+      "priceTier": "Under $25"
+    },
+    {
+      "pick": "16-Piece Interlocking Clear Bins",
+      "bestFor": "Kitchen junk drawers",
+      "fits": "Custom modular",
+      "priceTier": "Under $20"
+    }
   ],
   "items": [
     {
@@ -31,7 +51,8 @@
         "Deep slots fit bulky peelers, tongs, and spatulas"
       ],
       "skipIf": "Your drawer is narrower than 12.5 inches — choose the compact stacked tray below instead.",
-      "amazonSearchQuery": "expandable bamboo silverware organizer kitchen drawer"
+      "amazonSearchQuery": "expandable bamboo silverware organizer kitchen drawer",
+      "image": "items/bamboo-expandable-cutlery-tray.jpg"
     },
     {
       "name": "Compact Angled Stacked Cutlery Organizer",
@@ -43,7 +64,8 @@
         "Clear icons make unloading the dishwasher effortless"
       ],
       "skipIf": "Your drawer interior height is under 3.25 inches — angled cutlery needs vertical clearance.",
-      "amazonSearchQuery": "compact stacked cutlery organizer narrow kitchen drawer"
+      "amazonSearchQuery": "compact stacked cutlery organizer narrow kitchen drawer",
+      "image": "items/angled-stacked-cutlery-tray.jpg"
     },
     {
       "name": "Spring-Loaded Adjustable Bamboo Drawer Dividers (4-Pack)",
@@ -65,7 +87,8 @@
         "Silicone dots underneath prevent sliding",
         "Crystal-clear plastic lets you spot items at a glance"
       ],
-      "amazonSearchQuery": "clear plastic drawer organizer trays 16 piece set non slip"
+      "amazonSearchQuery": "clear plastic drawer organizer trays 16 piece set non slip",
+      "image": "items/clear-interlocking-junk-drawer-bins.jpg"
     },
     {
       "name": "4-Slot Foil, Plastic Wrap & Ziplock Bag Dispenser",
