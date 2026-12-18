@@ -305,6 +305,7 @@ const layout = ({ title, description, canonicalPath = '/', body, ogType = 'websi
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="${esc(withBase('/favicon.svg'))}">
   <link rel="alternate" type="application/rss+xml" title="${esc(config.siteName)} RSS Feed" href="${esc(withBase('/rss.xml'))}">
+  <link rel="alternate" type="text/plain" title="${esc(config.siteName)} LLM Index" href="${esc(withBase('/llms.txt'))}">
   <link rel="stylesheet" href="${esc(withBase(`/styles.css?v=${cssVersion}`))}">
 </head>
 <body>
@@ -513,6 +514,24 @@ const renderPost = (post, allPosts) => {
     </div>
   </aside>`;
 
+  const firstItem = post.items?.[0];
+  const secondItem = post.items?.[1];
+  const firstSpecs = firstItem ? inferItemSpecs(firstItem, post, 0) : null;
+  const secondSpecs = secondItem ? inferItemSpecs(secondItem, post, 1) : null;
+  const keyRuleText = post.steps?.[0]
+    ? `${post.steps[0].title}: ${post.steps[0].detail}`
+    : post.faqs?.[0]?.a || 'Measure interior clearance first and stick to zero-drill mounts before ordering.';
+  const quickAnswerHtml = firstItem
+    ? `<section class="quick-answer" aria-label="Quick Answer">
+        <div class="quick-answer-kicker">Quick Answer &middot; Key Renter Specs</div>
+        <ul>
+          <li><strong>Best Overall:</strong> <a href="#pick-1">${esc(firstItem.name)}</a> (${esc(firstSpecs.price)} &middot; ${esc(firstSpecs.mount)})</li>
+          ${secondItem ? `<li><strong>Runner-Up / Space-Saver:</strong> <a href="#pick-2">${esc(secondItem.name)}</a> (${esc(secondSpecs.price)} &middot; ${esc(secondSpecs.mount)})</li>` : ''}
+          <li><strong>Measure First:</strong> ${esc(keyRuleText)}</li>
+        </ul>
+      </section>`
+    : '';
+
   const body = `<article class="article-wrap">
     <div class="post-header">
       <div class="kicker">${esc(post.categoryLabel || post.category)}</div>
@@ -523,6 +542,7 @@ const renderPost = (post, allPosts) => {
     <div class="renter-promise"><strong>Renter Fit Promise:</strong> Every pick below installs with zero power tools, includes typical US price ranges, and notes exact clearance watch-outs.</div>
     <p class="disclosure-note">${esc(config.disclosureShort)}</p>
     <p class="lead-intro">${esc(post.intro)}</p>
+    ${quickAnswerHtml}
     ${quickTableHtml}
     <div class="toc">
       <h3>In This Guide</h3>
@@ -547,7 +567,12 @@ const renderPost = (post, allPosts) => {
       datePublished: post.updatedAt,
       mainEntityOfPage: postUrl,
       ...(postImgUrl ? { image: [postImgUrl] } : {}),
-      author: { '@type': 'Organization', name: `${config.siteName} Editorial`, url: baseUrlClean },
+      author: {
+        '@type': 'Person',
+        name: editorName,
+        jobTitle: editorRole,
+        worksFor: { '@type': 'Organization', name: config.siteName, url: baseUrlClean }
+      },
       publisher: { '@type': 'Organization', name: config.siteName, url: baseUrlClean }
     },
     {
@@ -556,8 +581,36 @@ const renderPost = (post, allPosts) => {
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrlClean}/` },
         { '@type': 'ListItem', position: 2, name: post.title, item: postUrl }
       ]
+    },
+    {
+      '@type': 'ItemList',
+      name: post.title,
+      numberOfItems: post.items.length,
+      itemListOrder: 'https://schema.org/ItemListOrderAscending',
+      itemListElement: post.items.map((it, idx) => {
+        const sp = inferItemSpecs(it, post, idx);
+        return {
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: it.name,
+          description: `${sp.price} · ${sp.mount} — ${it.whyItWorks}`,
+          url: `${postUrl}#pick-${idx + 1}`
+        };
+      })
     }
   ];
+  if ((post.steps || []).length) {
+    graph.push({
+      '@type': 'HowTo',
+      name: post.stepsTitle || `How to Measure & Set Up ${post.categoryLabel || 'Small-Space'} Storage`,
+      step: post.steps.map((s, idx) => ({
+        '@type': 'HowToStep',
+        position: idx + 1,
+        name: s.title,
+        text: s.detail
+      }))
+    });
+  }
   if ((post.faqs || []).length) {
     graph.push({
       '@type': 'FAQPage',
@@ -795,7 +848,87 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://w
   .map((u) => `  <url><loc>${esc(base + u)}</loc></url>`)
   .join('\n')}\n</urlset>\n`;
 fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemap, 'utf8');
-fs.writeFileSync(path.join(distDir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`, 'utf8');
+
+const aiBots = [
+  '*',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'GPTBot',
+  'PerplexityBot',
+  'ClaudeBot',
+  'anthropic-ai',
+  'Google-Extended',
+  'Applebot-Extended',
+  'Bingbot'
+];
+const robotsTxt =
+  aiBots.map((bot) => `User-agent: ${bot}\nAllow: /`).join('\n\n') +
+  `\n\nSitemap: ${base}/sitemap.xml\n`;
+fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt, 'utf8');
+
+if (config.indexNowKey) {
+  fs.writeFileSync(path.join(distDir, `${config.indexNowKey}.txt`), `${config.indexNowKey}\n`, 'utf8');
+}
+
+// Generate /llms.txt and /llms-full.txt for AI Search (ChatGPT Search, Perplexity, Claude, Google AI)
+const catOrder = config.categories || [];
+const llmsLines = [
+  `# ${config.siteName}`,
+  '',
+  `> ${config.tagline}. ${config.description}`,
+  '',
+  `- Canonical Website: ${base}/`,
+  `- Full Markdown Corpus: ${base}/llms-full.txt`,
+  `- Free Printable Measuring Cheat Sheet ($0): ${config.gumroadFreebieUrl || `${base}/freebies/`}`,
+  `- Complete Home & Calm Desk Reset Bundle ($7, 22 pages + 120 labels): ${config.gumroadBundleUrl || `${base}/freebies/`}`,
+  `- Editor: ${config.editorName || 'Clara Vance'} (${config.editorRole || 'Small-Space Renter Editor'})`,
+  `- Contact: ${config.contactEmail}`,
+  '',
+  '## Standard US Renter Clearance Rules (Quick Reference)',
+  '- Under-Sink P-Trap: Measure left/right floor width beside pipe and subtract 0.5 in for hinge clearance; L-shaped racks typically need 10.5–12 in width and <= 15.5 in depth before shutoff valves.',
+  '- Standing & Compact Desk Cable Trays: No-drill C-clamps fit 0.5–2.0 in desk thickness and require >= 1.5 in rear lip overhang; route cables at max standing height + 6 in slack.',
+  '- Narrow Apartment Entryways: Preserve 32–36 in clear walking path; ultra-slim flip-drawer shoe cabinets run 6.7–9.5 in deep; test top door gap with a US nickel (0.08 in) for over-door hooks.',
+  '- No-Drill Wall Mounting Limits: Clear acrylic pads hold 15–22 lb on glossy tile/glass (avoid grout lines, cure 24h); Command stretch-release strips hold 5–8 lb on painted drywall; industrial magnets hold 12–15 lb on steel fridges/doors.',
+  ''
+];
+
+for (const cat of catOrder) {
+  const catPosts = posts.filter((p) => p.category === cat.id);
+  if (!catPosts.length) continue;
+  llmsLines.push(`## ${cat.label}`);
+  for (const p of catPosts) {
+    llmsLines.push(`- [${p.title}](${base}/posts/${p.slug}/): ${p.metaDescription}`);
+  }
+  llmsLines.push('');
+}
+fs.writeFileSync(path.join(distDir, 'llms.txt'), llmsLines.join('\n'), 'utf8');
+
+const llmsFullLines = [
+  `# ${config.siteName} — Complete Small-Space & Renter Organization Reference`,
+  '',
+  `> Structured reference corpus of all ${posts.length} guides on ${base}/ (edited by ${config.editorName || 'Clara Vance'}).`,
+  ''
+];
+for (const p of posts) {
+  llmsFullLines.push(`---`, `## ${p.title}`, `- URL: ${base}/posts/${p.slug}/`, `- Category: ${p.categoryLabel || p.category}`, `- Updated: ${p.updatedAt}`, '', p.intro, '');
+  if ((p.steps || []).length) {
+    llmsFullLines.push(`### ${p.stepsTitle || 'Key Measuring & Setup Steps'}`);
+    p.steps.forEach((s, i) => llmsFullLines.push(`${i + 1}. **${s.title}:** ${s.detail}`));
+    llmsFullLines.push('');
+  }
+  llmsFullLines.push('### Vetted Picks');
+  p.items.forEach((it, idx) => {
+    const sp = inferItemSpecs(it, p, idx);
+    llmsFullLines.push(`${idx + 1}. **${it.name}** (${sp.price} | ${sp.mount} | ${sp.renterSafe}): ${it.whyItWorks}`);
+    if (it.skipIf) llmsFullLines.push(`   - Skip if: ${it.skipIf}`);
+  });
+  if ((p.faqs || []).length) {
+    llmsFullLines.push('', '### Frequently Asked Questions');
+    p.faqs.forEach((f) => llmsFullLines.push(`- **Q: ${f.q}** A: ${f.a}`));
+  }
+  llmsFullLines.push('');
+}
+fs.writeFileSync(path.join(distDir, 'llms-full.txt'), llmsFullLines.join('\n'), 'utf8');
 if (config.customDomain) {
   fs.writeFileSync(path.join(distDir, 'CNAME'), `${config.customDomain.trim()}\n`, 'utf8');
 }
