@@ -905,6 +905,9 @@ fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt, 'utf8');
 if (config.indexNowKey) {
   fs.writeFileSync(path.join(distDir, `${config.indexNowKey}.txt`), `${config.indexNowKey}\n`, 'utf8');
 }
+if (config.linkhaitaoVerifyFile) {
+  fs.writeFileSync(path.join(distDir, 'site-verification.txt'), String(config.linkhaitaoVerifyFile).trim(), 'utf8');
+}
 
 // Generate /llms.txt and /llms-full.txt for AI Search (ChatGPT Search, Perplexity, Claude, Google AI)
 const catOrder = config.categories || [];
