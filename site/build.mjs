@@ -1169,8 +1169,13 @@ ${itemsXml}
 
 fs.writeFileSync(path.join(distDir, 'rss.xml'), buildRssXml(allRssEntries), 'utf8');
 
+// The 2026-12-12 move from neatnook.ggff.net to neatnook.cv changed every guid/link, so Pinterest re-pinned the old
+// catalog as duplicates. Everything dated before this cutoff was already pinned from the old domain: keep it out of the
+// board feeds. If the domain ever changes again, move the cutoff to the migration date.
+const PINTEREST_FEED_CUTOFF_TS = Date.parse('2026-12-13T00:00:00Z');
+
 for (const cat of config.categories || []) {
-  const catEntries = allRssEntries.filter((e) => e.category === cat.id);
+  const catEntries = allRssEntries.filter((e) => e.category === cat.id && e.sortTs >= PINTEREST_FEED_CUTOFF_TS);
   fs.writeFileSync(path.join(distDir, `rss-${cat.id}.xml`), buildRssXml(catEntries, cat.label), 'utf8');
 }
 
