@@ -752,7 +752,7 @@ const posts = fs.existsSync(postsDir)
           post._extraImages = imgs.slice(1).map((im) => im.filename);
         }
         post._pinImages = {};
-        for (let n = 1; n <= 7; n++) {
+        for (let n = 1; n <= 10; n++) {
           const pinSrc = path.join(pinOutDir, post.slug, `pin-${n}.png`);
           if (fs.existsSync(pinSrc)) {
             const fname = `${post.slug}-pin-${n}.png`;
@@ -1166,6 +1166,96 @@ ${itemsXml}
 </rss>
 `;
 };
+
+// Separate Top-3 Winners Fresh Pin Boost (pin-8, pin-9, pin-10) starting 2026-12-26:
+// Zero impact on historical V1/V2 GUIDs or pubDates. Releases 3/day (1 per winning board: desk, apartment, under-30).
+const BOOST_START = '2026-12-26';
+const BOOST_PER_DAY = 3;
+const top3BoostCatalog = [
+  // Day 1 (2026-12-26): January 2027 Editorial Fresh Pins
+  {
+    slug: 'how-to-hide-desk-cables-without-drilling',
+    pinNum: 8,
+    category: 'desk',
+    title: 'Zero Hanging Cords Under Your Desk in 10 Minutes (January 2027 Reset)',
+    desc: 'No screws, no drywall holes — hide your surge protector and laptop bricks with a C-clamp mesh tray, one drop sleeve, and magnetic clips under $30.'
+  },
+  {
+    slug: 'tiny-apartment-entryway-storage-hacks',
+    pinNum: 8,
+    category: 'apartment',
+    title: 'No Foyer? Build a Calm Entryway Drop Zone in 24 Inches',
+    desc: 'Hide 8–12 pairs of shoes behind an ultra-slim flip cabinet and keep keys off kitchen counters. Renter-safe, deposit-friendly entryway ideas.'
+  },
+  {
+    slug: 'renter-friendly-wall-storage-under-30',
+    pinNum: 8,
+    category: 'under-30',
+    title: '8 Damage-Free Wall Organizers Under $30 Renters Actually Keep',
+    desc: 'From clear acrylic ledges to industrial magnetic fridge racks — add real vertical apartment storage without touching a drill or losing your deposit.'
+  },
+  // Day 2 (2026-12-27): Save-worthy Blueprint Sizing Charts
+  {
+    slug: 'how-to-hide-desk-cables-without-drilling',
+    pinNum: 9,
+    category: 'desk',
+    title: 'Under-Desk Cable Sizing Chart Before You Buy (Exact Inches)',
+    desc: 'Check these 4 desk measurements (0.5–2.0" edge, 1.5" rear lip, 16x4.5" tray, +6" standing slack) so your no-drill cable tray fits first try.'
+  },
+  {
+    slug: 'tiny-apartment-entryway-storage-hacks',
+    pinNum: 9,
+    category: 'apartment',
+    title: 'Narrow Hallway Entryway Sizing Chart for Renters (US Standard)',
+    desc: 'Keep 32–36" clear walking path with 6.7–9.5" slim shoe cabinets, nickel-test over-door hooks, and 4" wall ledges. Save before measuring.'
+  },
+  {
+    slug: 'renter-friendly-wall-storage-under-30',
+    pinNum: 9,
+    category: 'under-30',
+    title: 'No-Drill Wall Surface & Weight Limit Chart (Drywall vs Tile vs Steel)',
+    desc: 'Match the right adhesive or magnet to your wall: 5–8 lb drywall Command strips, 15–22 lb smooth tile pads, 12–15 lb steel fridge racks.'
+  },
+  // Day 3 (2026-12-28): 2-Photo Split Comparison Pins
+  {
+    slug: 'how-to-hide-desk-cables-without-drilling',
+    pinNum: 10,
+    category: 'desk',
+    title: 'Clamp-On Mesh Tray vs Adhesive J-Channel: Pick the Right Desk Mount',
+    desc: 'Two no-drill cable management heroes compared for heavy surge protectors vs thin desk edges. Clean setup in 10 minutes.'
+  },
+  {
+    slug: 'tiny-apartment-entryway-storage-hacks',
+    pinNum: 10,
+    category: 'apartment',
+    title: 'Stop Shoe Piles & Lost Keys by the Door (2 Slim Fixes)',
+    desc: 'Pair vertical flip-drawer shoe cabinets with a damage-free Command key & mail ledge for tiny apartments without a foyer.'
+  },
+  {
+    slug: 'renter-friendly-wall-storage-under-30',
+    pinNum: 10,
+    category: 'under-30',
+    title: '2 No-Screw Vertical Storage Upgrades Under $30 (Acrylic & Magnetic)',
+    desc: 'Clear acrylic floating ledges for daily essentials and magnetic fridge side racks that free up tiny apartment counters with zero holes.'
+  }
+];
+const boostDays = Math.floor((Date.parse(todayStr + 'T00:00:00Z') - Date.parse(BOOST_START + 'T00:00:00Z')) / msPerDay) + 1;
+const boostReleasedCount = todayStr >= BOOST_START ? Math.min(top3BoostCatalog.length, Math.max(0, boostDays) * BOOST_PER_DAY) : 0;
+top3BoostCatalog.slice(0, boostReleasedCount).forEach((item, idx) => {
+  const dayOffset = Math.floor(idx / BOOST_PER_DAY);
+  const slotHour = [1, 2, 3][idx % BOOST_PER_DAY];
+  const pubTs = Date.parse(BOOST_START + 'T00:00:00Z') + dayOffset * msPerDay + slotHour * 3600000;
+  allRssEntries.push({
+    category: item.category,
+    title: item.title,
+    link: `${base}/posts/${item.slug}/?pin=${item.pinNum}`,
+    guid: `${base}/posts/${item.slug}/#pin-${item.pinNum}`,
+    pubDate: new Date(pubTs).toUTCString(),
+    sortTs: pubTs,
+    description: item.desc,
+    imgUrl: `${base}/pins/${item.slug}-pin-${item.pinNum}.png`
+  });
+});
 
 fs.writeFileSync(path.join(distDir, 'rss.xml'), buildRssXml(allRssEntries), 'utf8');
 
